@@ -45,3 +45,5 @@ $('#analysis-mode')?.addEventListener('change',()=>{let daily=$('#analysis-mode'
 $('#analysis-run')?.addEventListener('click',runAnalysis);
 document.querySelectorAll('#analysis-metric-a,#analysis-metric-b,#analysis-degree').forEach(x=>x.addEventListener('change',runAnalysis));
 window.addEventListener('resize',()=>{if($('#analytics')?.classList.contains('active'))runAnalysis();});
+
+document.querySelector('[data-tab="analytics"]')?.addEventListener('click',()=>setTimeout(runAnalysis,0));
