@@ -1,6 +1,6 @@
 from pathlib import Path
 import sqlite3, secrets, hashlib, hmac, os
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from fastapi import FastAPI, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -64,8 +64,10 @@ def rows(sql,args=()):
 def home(req:Request):
  u=who(req)
  if not u:return RedirectResponse('/login',303)
- today=jdatetime.date.today().strftime('%Y-%m-%d')
- return templates.TemplateResponse('index.html',{'request':req,'user':u,'today':today,'manager':u['role']=='manager'})
+ now=datetime.now().astimezone()
+ today=jdatetime.date.fromgregorian(date=now.date()).strftime('%Y-%m-%d')
+ this_month=jdatetime.date.fromgregorian(date=now.date()).strftime('%Y-%m')
+ return templates.TemplateResponse('index.html',{'request':req,'user':u,'today':today,'this_month':this_month,'manager':u['role']=='manager'})
 @app.get('/login',response_class=HTMLResponse)
 def login_page(req:Request):return templates.TemplateResponse('login.html',{'request':req,'error':''})
 @app.post('/login')
@@ -114,6 +116,13 @@ def summary(req:Request,month:str=''):
  d=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(start,end)); deliveries=rows('SELECT * FROM deliveries WHERE day>=? AND day<? ORDER BY day',(start,end)); drill=rows('SELECT * FROM drilling WHERE day>=? AND day<? ORDER BY day',(start,end)); ev=rows('SELECT * FROM events WHERE day>=? AND day<? ORDER BY day',(start,end)); cad=rows('SELECT * FROM cadastral WHERE month=?',(month,))
  incoming=sum(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'] for x in d if x['kind']=='work'); production=sum(x['production'] for x in d); worked=sum(1 for x in d if x['kind']=='work');
  return {'month':month,'days':len(d),'worked_days':worked,'holidays':sum(1 for x in d if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'stock_difference':round(incoming-production,3),'electricity':round(sum(x['electricity'] for x in d),3),'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tankers':sum(x['quantity'] for x in deliveries if x['kind']=='water'),'drilling_meters':round(sum(x['meters'] for x in drill if x['kind']=='work'),2),'drilling_days':sum(1 for x in drill if x['kind']=='work'),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'events':len(ev),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in d],'deliveries':[dict(x,display_day=jshow(x['day'])) for x in deliveries],'drilling':[dict(x,display_day=jshow(x['day'])) for x in drill],'events_list':[dict(x,display_day=jshow(x['day'])) for x in ev]}
+@app.get('/api/clock')
+def server_clock(req:Request):
+ require(req)
+ now=datetime.now().astimezone()
+ jalali=jdatetime.datetime.fromgregorian(datetime=now.replace(tzinfo=None)).strftime('%Y/%m/%d')
+ return {'date':jalali,'time':now.strftime('%H:%M:%S'),'datetime':jalali+' '+now.strftime('%H:%M:%S'),'timezone':str(now.tzinfo)}
+
 @app.get('/api/settings')
 def get_settings(req:Request):
  require(req);return {x['key']:x['value'] for x in rows('SELECT * FROM settings')}
