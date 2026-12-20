@@ -1,0 +1,66 @@
+name: Build Windows executable
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install application and build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Check Python source
+        run: python -m compileall -q main.py
+
+      - name: Build standalone executable
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile --console --name MineMonthlyReport --add-data "templates;templates" --add-data "static;static" --collect-all jinja2 --collect-all uvicorn --hidden-import jdatetime main.py
+
+      - name: Prepare release package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Copy-Item dist/MineMonthlyReport.exe release/
+          @'
+          گزارش ماهیانه معدن - نسخه ویندوز
+          
+          اجرا:
+          1. فایل MineMonthlyReport.exe را در یک پوشه دلخواه قرار دهید.
+          2. آن را اجرا کنید.
+          3. در اجرای اول، نام کاربری admin و رمز موقت در پنجره برنامه نمایش داده می‌شود.
+          4. مرورگر را باز کنید: http://127.0.0.1:8090
+          
+          داده‌ها:
+          برنامه پوشه data را کنار فایل اجرایی ایجاد می‌کند و پایگاه داده در data/mine_report.sqlite3 ذخیره می‌شود.
+          برای به‌روزرسانی، فایل اجرایی را جایگزین کنید اما پوشه data را حذف یا جایگزین نکنید.
+          
+          شبکه:
+          برای دسترسی از رایانه‌های دیگر، از http://IP-سرور:8090 استفاده کنید.
+          '@ | Set-Content -Encoding utf8 release/راهنمای-اجرا.txt
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: MineMonthlyReport-Windows-x64
+          path: release/*
+          if-no-files-found: error
+          retention-days: 30
