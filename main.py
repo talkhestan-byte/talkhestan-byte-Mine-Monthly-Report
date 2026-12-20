@@ -155,15 +155,15 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   start_g=start.togregorian().isoformat(); end_g=nxt.togregorian().isoformat()
   ds=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(start_g,end_g))
   ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<? ORDER BY day',(start_g,end_g))
-  keys=sorted(set([x['day'] for x in ds]+[x['day'] for x in ls]))
   dm={x['day']:x for x in ds}; lm={}
   for x in ls:
-   z=lm.setdefault(x['day'],{'diesel':0.0,'water':0.0})
-   if x['kind'] in z:z[x['kind']]+=x['quantity']
-  points=[]
-  for k in keys:
-   d=dm.get(k); l=lm.get(k,{})
-   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if 'diesel' in l else None,'water':round(l['water'],3) if 'water' in l else None,'electricity':round(d['electricity'],3) if d else None})
+   z=lm.setdefault(x['day'],{'diesel':None,'water':None})
+   if x['kind'] in z:z[x['kind']]=(z[x['kind']] or 0)+x['quantity']
+  points=[]; cur=start.togregorian(); last=nxt.togregorian()-timedelta(days=1)
+  while cur<=last:
+   k=cur.isoformat(); d=dm.get(k); l=lm.get(k,{})
+   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(d['electricity'],3) if d else None})
+   cur+=timedelta(days=1)
   return {'mode':mode,'period':month,'points':points}
  try: start=jdatetime.date(year,1,1); end=jdatetime.date(year+1,1,1)
  except Exception: raise HTTPException(400,'سال شمسی نامعتبر است')
@@ -187,4 +187,4 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
 
 if __name__ == '__main__':
     import uvicorn
-    uvicorn.run('main:app', host='0.0.0.0', port=8088, reload=False)
+    uvicorn.run('main:app', host='0.0.0.0', port=int(os.environ.get('MINE_REPORT_PORT','8090')), reload=False)
