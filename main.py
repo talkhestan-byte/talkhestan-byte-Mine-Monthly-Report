@@ -123,3 +123,7 @@ def get_users(req:Request):
 @app.post('/users/{uid}/toggle')
 def toggle_user(req:Request,uid:int):
  require(req,True);c=conn();c.execute('UPDATE users SET active=1-active WHERE id=? AND username<>\'admin\'',(uid,));c.commit();c.close();return RedirectResponse('/',303)
+
+if __name__ == '__main__':
+    import uvicorn
+    uvicorn.run('main:app', host='0.0.0.0', port=8088, reload=False)
