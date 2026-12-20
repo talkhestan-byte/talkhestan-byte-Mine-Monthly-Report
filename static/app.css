@@ -159,3 +159,60 @@ td{background:#f5f5f5}
 #dashboard h2{background:#000080;color:white;padding:7px 12px;border:2px outset #ddd;font-size:20px;margin:10px 0 6px}.table-wrap{background:#d4d0c8;border:3px inset #eee;padding:2px}table{width:100%;border-collapse:collapse;background:#d4d0c8;font-size:17px}th,td{border:2px solid #333;padding:7px 5px;text-align:center}th{background:#d4d0c8;font-size:18px;font-weight:bold}td{background:#e2e2e2}.hint{background:rgba(212,208,200,.9);padding:7px}
 .raised,.nav{border-radius:0}
 @media(max-width:850px){.desktop-head{height:auto;min-height:54px}.brand-line b{font-size:16px}.user-strip{display:none}.quickbar{height:auto;min-height:60px;flex-wrap:wrap;padding:6px;gap:6px}.quickbar .nav,.quickbar .raised{min-width:calc(50% - 6px);height:44px;font-size:14px}.quick-clock{min-width:100%;height:42px;font-size:15px;padding:7px}.layout{display:flex;flex-direction:column;min-height:0}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px}.sidebar .nav{height:52px;min-height:0;font-size:13px;padding:4px}.content{padding:6px}.panel{min-height:0;padding:8px}.panel h1{font-size:17px}.section-head{gap:7px;justify-content:space-between}.section-head label{font-size:14px}.section-head input{min-width:130px;height:40px}.section-head .raised{height:42px;font-size:14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric{min-height:92px;padding:8px 4px;gap:5px}.metric span{font-size:14px}.metric strong{font-size:23px}table{font-size:12px}th{font-size:12px}th,td{padding:5px 3px}}
+
+
+/* Live dashboard layout: classic Windows 98 inspired by the approved reference */
+.desktop-head{height:52px;background:#000080;color:#fff;border:3px ridge #d4d0c8;padding:5px 12px}
+.desktop-head b{font-size:18px;letter-spacing:0}
+.brand-line{display:flex;align-items:center;gap:10px}
+.brand-mark{display:inline-grid;place-items:center;width:25px;height:25px;background:#c0c0c0;color:#000080;border:2px ridge #fff;font-size:17px}
+.user-strip{font-size:11px;color:#fff}
+.quickbar{display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 10px;background:#c0c0c0;border:3px ridge #eee;flex-wrap:wrap}
+.quickbar .raised,.quickbar .nav{min-width:118px;min-height:40px;text-align:center;font-size:14px;font-weight:bold}
+.quick-clock{margin-right:auto;min-width:210px;text-align:center;padding:8px;background:#ddd;border:3px ridge #fff;font-weight:bold}
+.server-clock{background:transparent;color:#111;border:0;padding:0;margin:0;font-size:14px}
+.layout{grid-template-columns:230px minmax(0,1fr);gap:7px;padding:7px;min-height:calc(100vh - 110px)}
+.sidebar{gap:7px;padding:8px;background:#c0c0c0;border:3px ridge #fff}
+.sidebar .nav{min-height:57px;text-align:center;font-size:15px;font-weight:bold;padding:9px 7px}
+.sidebar .nav.active{background:#234f9a;color:#fff;border:3px ridge #ddd}
+.sidebar:after{content:"تعاونی معدنی\A زرین ماسه همدان";white-space:pre;text-align:center;line-height:1.8;font-weight:bold;font-size:16px;color:#f2c64d;background:#171717;border:3px ridge #777;padding:14px 5px;margin-top:auto}
+.content{padding:0}
+.panel{padding:10px;background:rgba(192,192,192,.96);border:3px ridge #fff;min-height:calc(100vh - 125px)}
+.panel h1{font-size:19px;padding:7px 12px;background:#000080;color:#fff;border:2px ridge #ddd}
+.panel h2{font-size:16px;background:#000080;color:#fff;padding:6px 10px;margin:12px 0 7px}
+.section-head{min-height:68px;padding:8px 12px;background:#c0c0c0;border:3px ridge #eee;gap:12px}
+.section-head h1{margin:0 auto 0 0;flex:1}
+.section-head label{font-size:15px;font-weight:bold}
+.section-head input{font-size:15px;min-width:130px}
+.section-head .raised{font-size:14px;min-height:42px}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 16px}
+.metric{min-height:112px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#d4d4d8;border:4px ridge #fff;padding:9px}
+.metric span{font-size:17px;font-weight:bold;color:#111;margin:0 0 8px}
+.metric strong{font-size:27px;color:#000080}
+.table-wrap{border:3px ridge #fff;background:#eee}
+table{font-size:14px;min-width:680px}
+th,td{padding:8px 7px}
+th{font-size:14px;font-weight:bold;background:#c0c0c0}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;background:#d0d0d0;border:3px ridge #fff}
+.form-grid label{font-size:14px}
+.form-grid input,.form-grid select{font-size:14px;min-height:34px}
+.form-grid .wide{grid-column:1/-1}
+.analysis-controls{background:#d0d0d0;border:3px ridge #fff}
+@media(max-width:850px){
+ .desktop-head{height:auto;min-height:48px;align-items:flex-start;flex-direction:column}
+ .quickbar{gap:5px}.quickbar .raised,.quickbar .nav{min-width:calc(50% - 5px);flex:1}
+ .quick-clock{width:100%;margin:0}
+ .layout{grid-template-columns:1fr}
+ .sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sidebar:after{grid-column:1/-1}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel{min-height:0}
+}
+@media(max-width:480px){
+ .cards{grid-template-columns:1fr 1fr;gap:6px}
+ .metric{min-height:82px;padding:5px}
+ .metric span{font-size:12px}.metric strong{font-size:20px}
+ .sidebar .nav{font-size:12px;min-height:45px}
+ .form-grid{grid-template-columns:1fr}
+ .form-grid .wide{grid-column:auto}
+}
