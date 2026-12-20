@@ -1,5 +1,5 @@
 from pathlib import Path
-import sqlite3, secrets, hashlib, hmac, os
+import sqlite3, secrets, hashlib, hmac, os, sys
 from datetime import date, datetime, timedelta
 from fastapi import FastAPI, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -7,12 +7,14 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import jdatetime
 
-BASE=Path(__file__).resolve().parent
+FROZEN=bool(getattr(sys,'frozen',False))
+BASE=Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
+RESOURCE_BASE=Path(getattr(sys,'_MEIPASS',BASE))
 DATA=BASE/'data'; DATA.mkdir(exist_ok=True)
 DB=DATA/'mine_report.sqlite3'
 app=FastAPI(title='گزارش ماهیانه معدن')
-app.mount('/static',StaticFiles(directory=str(BASE/'static')),name='static')
-templates=Jinja2Templates(directory=str(BASE/'templates'))
+app.mount('/static',StaticFiles(directory=str(RESOURCE_BASE/'static')),name='static')
+templates=Jinja2Templates(directory=str(RESOURCE_BASE/'templates'))
 SESSIONS={}
 
 def conn():
@@ -203,4 +205,4 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
 
 if __name__ == '__main__':
     import uvicorn
-    uvicorn.run('main:app', host='0.0.0.0', port=int(os.environ.get('MINE_REPORT_PORT','8090')), reload=False)
+    uvicorn.run(app, host='0.0.0.0', port=int(os.environ.get('MINE_REPORT_PORT','8090')), reload=False)
