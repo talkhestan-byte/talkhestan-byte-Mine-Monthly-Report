@@ -72,3 +72,10 @@ document.querySelectorAll('#analysis-metric-a,#analysis-metric-b,#analysis-degre
 window.addEventListener('resize',()=>{if($('#analytics')?.classList.contains('active'))runAnalysis();});
 
 document.querySelector('[data-tab="analytics"]')?.addEventListener('click',()=>setTimeout(runAnalysis,0));
+
+async function refreshServerClock(){
+ const el=$('#server-clock');if(!el)return;
+ try{const r=await fetch('/api/clock',{cache:'no-store'});if(!r.ok)throw new Error();const d=await r.json();el.textContent='تاریخ و ساعت سرور: '+d.datetime;el.title='منطقه زمانی سیستم سرور: '+d.timezone;}
+ catch(e){el.textContent='ساعت سرور در دسترس نیست';}
+}
+refreshServerClock();setInterval(refreshServerClock,1000);
