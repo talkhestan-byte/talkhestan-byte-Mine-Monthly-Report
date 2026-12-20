@@ -1,0 +1,125 @@
+from pathlib import Path
+import sqlite3, secrets, hashlib, hmac, os
+from datetime import date
+from fastapi import FastAPI, Request, Form, HTTPException
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+import jdatetime
+
+BASE=Path(__file__).resolve().parent
+DATA=BASE/'data'; DATA.mkdir(exist_ok=True)
+DB=DATA/'mine_report.sqlite3'
+app=FastAPI(title='گزارش ماهیانه معدن')
+app.mount('/static',StaticFiles(directory=str(BASE/'static')),name='static')
+templates=Jinja2Templates(directory=str(BASE/'templates'))
+SESSIONS={}
+
+def conn():
+ c=sqlite3.connect(DB); c.row_factory=sqlite3.Row; c.execute('PRAGMA foreign_keys=ON'); return c
+
+def pw_hash(p,s=None):
+ s=s or secrets.token_hex(16); return s+'$'+hashlib.pbkdf2_hmac('sha256',p.encode(),bytes.fromhex(s),240000).hex()
+def pw_ok(p,v):
+ try:
+  s,h=v.split('$',1); return hmac.compare_digest(pw_hash(p,s).split('$',1)[1],h)
+ except Exception:return False
+
+def init():
+ c=conn(); c.executescript('''
+ CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,username TEXT UNIQUE NOT NULL,password TEXT NOT NULL,role TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1);
+ CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS daily(id INTEGER PRIMARY KEY,day TEXT UNIQUE NOT NULL,kind TEXT NOT NULL DEFAULT 'work',reason TEXT DEFAULT '',truck_count REAL DEFAULT 0,truck_weight REAL DEFAULT 0,bucket_count REAL DEFAULT 0,bucket_weight REAL DEFAULT 0,production REAL DEFAULT 0,electricity REAL DEFAULT 0,insured_workers INTEGER DEFAULT 0,notes TEXT DEFAULT '');
+ CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY,day TEXT NOT NULL,name TEXT NOT NULL,tonnage REAL NOT NULL DEFAULT 0,FOREIGN KEY(day) REFERENCES daily(day) ON DELETE CASCADE);
+ CREATE TABLE IF NOT EXISTS deliveries(id INTEGER PRIMARY KEY,day TEXT NOT NULL,kind TEXT NOT NULL,quantity REAL NOT NULL,unit TEXT NOT NULL DEFAULT 'تن',note TEXT DEFAULT '');
+ CREATE TABLE IF NOT EXISTS cadastral(id INTEGER PRIMARY KEY,month TEXT NOT NULL,kind TEXT NOT NULL,tonnage REAL NOT NULL,note TEXT DEFAULT '');
+ CREATE TABLE IF NOT EXISTS drilling(id INTEGER PRIMARY KEY,day TEXT NOT NULL,holes TEXT NOT NULL,meters REAL NOT NULL DEFAULT 0,workers INTEGER NOT NULL DEFAULT 0,part_time REAL NOT NULL DEFAULT 0,leave_count INTEGER NOT NULL DEFAULT 0,kind TEXT NOT NULL DEFAULT 'work',reason TEXT DEFAULT '');
+ CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,day TEXT NOT NULL,kind TEXT NOT NULL,description TEXT DEFAULT '',sample_no TEXT DEFAULT '');
+ ''')
+ for k,v in [('truck_weight','20'),('bucket_weight','2'),('mine_name','گزارش ماهیانه معدن')]: c.execute('INSERT OR IGNORE INTO settings VALUES(?,?)',(k,v))
+ if not c.execute('SELECT 1 FROM users').fetchone():
+  user='admin'; password=secrets.token_urlsafe(10); c.execute('INSERT INTO users(username,password,role) VALUES(?,?,?)',(user,pw_hash(password),'manager')); print(f'\nحساب مدیر اولیه: {user}\nرمز موقت: {password}\nپس از ورود رمز را تغییر دهید.\n')
+ c.commit(); c.close()
+init()
+
+def who(req):
+ sid=req.cookies.get('mine_session'); return SESSIONS.get(sid)
+def require(req,manager=False):
+ u=who(req)
+ if not u: raise HTTPException(401,'ابتدا وارد شوید')
+ if manager and u['role']!='manager': raise HTTPException(403,'دسترسی مدیر لازم است')
+ return u
+
+def jdate(s):
+ try:
+  y,m,d=map(int,s.split('-')); return jdatetime.date(y,m,d).togregorian().isoformat()
+ except Exception: raise HTTPException(400,'تاریخ شمسی نامعتبر است؛ قالب 1405-01-01')
+def jshow(s):
+ try:return jdatetime.date.fromgregorian(date=date.fromisoformat(s)).strftime('%Y/%m/%d')
+ except:return s
+
+def rows(sql,args=()):
+ c=conn(); r=c.execute(sql,args).fetchall(); c.close(); return r
+@app.get('/',response_class=HTMLResponse)
+def home(req:Request):
+ u=who(req)
+ if not u:return RedirectResponse('/login',303)
+ today=jdatetime.date.today().strftime('%Y-%m-%d')
+ return templates.TemplateResponse('index.html',{'request':req,'user':u,'today':today,'manager':u['role']=='manager'})
+@app.get('/login',response_class=HTMLResponse)
+def login_page(req:Request):return templates.TemplateResponse('login.html',{'request':req,'error':''})
+@app.post('/login')
+def login(req:Request,username:str=Form(...),password:str=Form(...)):
+ r=rows('SELECT * FROM users WHERE username=? AND active=1',(username,))
+ if not r or not pw_ok(password,r[0]['password']):return templates.TemplateResponse('login.html',{'request':req,'error':'نام کاربری یا رمز عبور اشتباه است'},status_code=401)
+ sid=secrets.token_urlsafe(32); SESSIONS[sid]={'id':r[0]['id'],'username':r[0]['username'],'role':r[0]['role']}
+ out=RedirectResponse('/',303); out.set_cookie('mine_session',sid,httponly=True,samesite='lax'); return out
+@app.post('/logout')
+def logout(req:Request):
+ sid=req.cookies.get('mine_session'); SESSIONS.pop(sid,None); out=RedirectResponse('/login',303); out.delete_cookie('mine_session'); return out
+@app.post('/daily')
+def save_daily(req:Request,day:str=Form(...),kind:str=Form('work'),reason:str=Form(''),truck_count:float=Form(0),truck_weight:float=Form(0),bucket_count:float=Form(0),bucket_weight:float=Form(0),production:float=Form(0),electricity:float=Form(0),insured_workers:int=Form(0),notes:str=Form('')):
+ require(req); day=jdate(day)
+ if min(truck_count,bucket_count,truck_weight,bucket_weight,production,electricity,insured_workers)<0:raise HTTPException(400,'مقادیر منفی مجاز نیست')
+ c=conn(); c.execute('''INSERT INTO daily(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(day) DO UPDATE SET kind=excluded.kind,reason=excluded.reason,truck_count=excluded.truck_count,truck_weight=excluded.truck_weight,bucket_count=excluded.bucket_count,bucket_weight=excluded.bucket_weight,production=excluded.production,electricity=excluded.electricity,insured_workers=excluded.insured_workers,notes=excluded.notes''',(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,notes)); c.commit();c.close();return RedirectResponse('/',303)
+@app.post('/delivery')
+def delivery(req:Request,day:str=Form(...),kind:str=Form(...),quantity:float=Form(...),unit:str=Form('تن'),note:str=Form('')):
+ require(req); c=conn();c.execute('INSERT INTO deliveries(day,kind,quantity,unit,note) VALUES(?,?,?,?,?)',(jdate(day),kind,quantity,unit,note));c.commit();c.close();return RedirectResponse('/',303)
+@app.post('/cadastral')
+def cadastral(req:Request,month:str=Form(...),kind:str=Form(...),tonnage:float=Form(...),note:str=Form('')):
+ require(req); c=conn();c.execute('INSERT INTO cadastral(month,kind,tonnage,note) VALUES(?,?,?,?)',(month,kind,tonnage,note));c.commit();c.close();return RedirectResponse('/',303)
+@app.post('/drilling')
+def drilling(req:Request,day:str=Form(...),holes:str=Form(...),meters:float=Form(...),workers:int=Form(...),part_time:float=Form(0),leave_count:int=Form(0),kind:str=Form('work'),reason:str=Form('')):
+ require(req); c=conn();c.execute('INSERT INTO drilling(day,holes,meters,workers,part_time,leave_count,kind,reason) VALUES(?,?,?,?,?,?,?,?)',(jdate(day),holes,meters,workers,part_time,leave_count,kind,reason));c.commit();c.close();return RedirectResponse('/',303)
+@app.post('/event')
+def event(req:Request,day:str=Form(...),kind:str=Form(...),description:str=Form(''),sample_no:str=Form('')):
+ require(req); c=conn();c.execute('INSERT INTO events(day,kind,description,sample_no) VALUES(?,?,?,?)',(jdate(day),kind,description,sample_no));c.commit();c.close();return RedirectResponse('/',303)
+@app.post('/settings')
+def settings(req:Request,truck_weight:float=Form(...),bucket_weight:float=Form(...)):
+ require(req,True); c=conn();c.executemany('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',[('truck_weight',str(truck_weight)),('bucket_weight',str(bucket_weight))]);c.commit();c.close();return RedirectResponse('/',303)
+@app.post('/users')
+def add_user(req:Request,username:str=Form(...),password:str=Form(...),role:str=Form('operator')):
+ require(req,True)
+ if len(password)<6:raise HTTPException(400,'رمز عبور حداقل ۶ نویسه باشد')
+ c=conn();
+ try:c.execute('INSERT INTO users(username,password,role) VALUES(?,?,?)',(username,pw_hash(password),'manager' if role=='manager' else 'operator'));c.commit()
+ except sqlite3.IntegrityError:raise HTTPException(400,'نام کاربری تکراری است')
+ finally:c.close()
+ return RedirectResponse('/',303)
+@app.get('/api/summary')
+def summary(req:Request,month:str=''):
+ require(req)
+ if not month: month=jdatetime.date.today().strftime('%Y-%m')
+ start=jdate(month+'-01'); y,m=map(int,month.split('-')); nextm=jdatetime.date(y+1,1,1) if m==12 else jdatetime.date(y,m+1,1); end=nextm.togregorian().isoformat()
+ d=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(start,end)); deliveries=rows('SELECT * FROM deliveries WHERE day>=? AND day<? ORDER BY day',(start,end)); drill=rows('SELECT * FROM drilling WHERE day>=? AND day<? ORDER BY day',(start,end)); ev=rows('SELECT * FROM events WHERE day>=? AND day<? ORDER BY day',(start,end)); cad=rows('SELECT * FROM cadastral WHERE month=?',(month,))
+ incoming=sum(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'] for x in d if x['kind']=='work'); production=sum(x['production'] for x in d); worked=sum(1 for x in d if x['kind']=='work');
+ return {'month':month,'days':len(d),'worked_days':worked,'holidays':sum(1 for x in d if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'stock_difference':round(incoming-production,3),'electricity':round(sum(x['electricity'] for x in d),3),'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tankers':sum(x['quantity'] for x in deliveries if x['kind']=='water'),'drilling_meters':round(sum(x['meters'] for x in drill if x['kind']=='work'),2),'drilling_days':sum(1 for x in drill if x['kind']=='work'),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'events':len(ev),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in d],'deliveries':[dict(x,display_day=jshow(x['day'])) for x in deliveries],'drilling':[dict(x,display_day=jshow(x['day'])) for x in drill],'events_list':[dict(x,display_day=jshow(x['day'])) for x in ev]}
+@app.get('/api/settings')
+def get_settings(req:Request):
+ require(req);return {x['key']:x['value'] for x in rows('SELECT * FROM settings')}
+@app.get('/api/users')
+def get_users(req:Request):
+ require(req,True);return [dict(x,password='') for x in rows('SELECT id,username,role,active FROM users')]
+@app.post('/users/{uid}/toggle')
+def toggle_user(req:Request,uid:int):
+ require(req,True);c=conn();c.execute('UPDATE users SET active=1-active WHERE id=? AND username<>\'admin\'',(uid,));c.commit();c.close();return RedirectResponse('/',303)
