@@ -13,7 +13,7 @@ function drawAnalysis(points,keys,degree){
  const canvas=$('#analysis-chart');if(!canvas)return;
  const rect=canvas.getBoundingClientRect(),w=Math.max(320,rect.width),h=360,dpr=window.devicePixelRatio||1;
  canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.height=h+'px';const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
- const L=42,R=18,T=24,B=48,pw=w-L-R,ph=h-T-B;
+ const L=48,R=18,T=24,B=48,pw=w-L-R,ph=h-T-B;
  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#d5d5d5';ctx.lineWidth=1;
  for(let i=0;i<=4;i++){let y=T+ph*i/4;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();}
  ctx.fillStyle='#333';ctx.font='12px Tahoma';ctx.textAlign='center';
@@ -23,27 +23,41 @@ function drawAnalysis(points,keys,degree){
   if(key==='none')return;
   const raw=points.map((p,i)=>({x:i,y:p[key]})).filter(p=>p.y!==null&&p.y!==undefined&&Number.isFinite(Number(p.y))).map(p=>({...p,y:Number(p.y)}));
   if(!raw.length){summaries.push(metricNames[key]+': داده‌ای ثبت نشده');return;}
-  const min=Math.min(0,...raw.map(p=>p.y)),max=Math.max(...raw.map(p=>p.y)),span=max-min||1;
+  const fit=raw.length>degree?polyFit(raw,degree):null;
+  const predicted=fit?raw.map(p=>fitValue(fit,p.x)):[];
+  const allValues=raw.map(p=>p.y).concat(predicted);
+  const min=Math.min(0,...allValues),max=Math.max(...allValues),span=max-min||1;
   const yy=v=>T+ph-(v-min)/span*ph,xx=i=>L+(points.length<2?pw/2:pw*i/(points.length-1));
-  ctx.strokeStyle=metricColors[key];ctx.lineWidth=2.5;ctx.beginPath();raw.forEach((p,j)=>{if(j)ctx.lineTo(xx(p.x),yy(p.y));else ctx.moveTo(xx(p.x),yy(p.y));});ctx.stroke();
+  ctx.strokeStyle=metricColors[key];ctx.lineWidth=2.5;
+  let previous=-2;
+  raw.forEach(p=>{if(p.x!==previous+1)ctx.beginPath();if(p.x===previous+1)ctx.lineTo(xx(p.x),yy(p.y));else ctx.moveTo(xx(p.x),yy(p.y));ctx.stroke();previous=p.x;});
   raw.forEach(p=>{ctx.beginPath();ctx.arc(xx(p.x),yy(p.y),3.5,0,Math.PI*2);ctx.fillStyle=metricColors[key];ctx.fill();});
-  const fit=polyFit(raw,Math.min(degree,raw.length-1));
-  if(fit&&raw.length>degree){ctx.save();ctx.setLineDash([7,5]);ctx.lineWidth=1.8;ctx.strokeStyle=metricColors[key];ctx.beginPath();for(let i=0;i<points.length;i++){let x=xx(i),v=Math.max(min,Math.min(max,fitValue(fit,i)));if(i)ctx.lineTo(x,yy(v));else ctx.moveTo(x,yy(v));}ctx.stroke();ctx.restore();}
-  summaries.push(metricNames[key]+' | کمینه '+fmt(min)+'، بیشینه '+fmt(max)+(fit?' | روند درجه '+degree:' | داده ناکافی برای خط روند'));
+  let detail=metricNames[key]+' | کمینه '+fmt(Math.min(...raw.map(p=>p.y)))+'، بیشینه '+fmt(Math.max(...raw.map(p=>p.y)));
+  if(fit){
+   ctx.save();ctx.setLineDash([7,5]);ctx.lineWidth=1.8;ctx.strokeStyle=metricColors[key];ctx.beginPath();
+   for(let i=0;i<points.length;i++){let x=xx(i),v=fitValue(fit,i);if(i)ctx.lineTo(x,yy(v));else ctx.moveTo(x,yy(v));}ctx.stroke();ctx.restore();
+   const mean=raw.reduce((s,p)=>s+p.y,0)/raw.length;
+   const ssTot=raw.reduce((s,p)=>s+Math.pow(p.y-mean,2),0);
+   const ssRes=raw.reduce((s,p)=>s+Math.pow(p.y-fitValue(fit,p.x),2),0);
+   const r2=ssTot<1e-12?(ssRes<1e-12?1:0):Math.max(0,1-ssRes/ssTot);
+   const equation=fit.map((v,i)=>(i===0?fmt(v):(v<0?' − ':' + ')+fmt(Math.abs(v))+(i===1?'x':'x²'))).join('');
+   detail+=' | معادله: y = '+equation+' | R² = '+r2.toFixed(4)+' | تعداد نقاط: '+raw.length;
+  }else detail+=' | برای روند درجه '+degree+' حداقل '+(degree+1)+' نقطه لازم است (موجود: '+raw.length+')';
+  summaries.push(detail);
  });
- $('#analysis-summary').innerHTML=keys.filter(k=>k!=='none').map(k=>'<span><i style="background:'+metricColors[k]+'"></i>'+metricNames[k]+'</span>').join('')+'<div>'+summaries.join('　•　')+'</div>';
+ $('#analysis-summary').innerHTML=keys.filter(k=>k!=='none').map(k=>'<span><i style="background:'+metricColors[k]+'"></i>'+metricNames[k]+'</span>').join('')+'<div>'+summaries.join('<br>')+'</div>';
 }
 async function runAnalysis(){
- const mode=$('#analysis-mode')?.value||'daily',month=$('#analysis-month')?.value||'1405-01',year=$('#analysis-year')?.value||'1405';
- const url='/api/analytics?mode='+mode+(mode==='daily'?'&month='+encodeURIComponent(month):'&year='+encodeURIComponent(year));
+ const mode=$('#analysis-mode')?.value||'daily',month=$('#analysis-month')?.value||'1405-01',year=$('#analysis-year')?.value||'1405',from=$('#analysis-start')?.value||'1405-01-01',to=$('#analysis-end')?.value||'1405-01-31';
+ const url='/api/analytics?mode='+mode+(mode==='daily'?'&month='+encodeURIComponent(month):mode==='monthly'?'&year='+encodeURIComponent(year):'&start_date='+encodeURIComponent(from)+'&end_date='+encodeURIComponent(to));
  const btn=$('#analysis-run');if(btn)btn.disabled=true;
  try{const r=await fetch(url);const d=await r.json();if(!r.ok)throw new Error(d.detail||'خطا در دریافت اطلاعات');const a=$('#analysis-metric-a').value,b=$('#analysis-metric-b').value;drawAnalysis(d.points,[a,b],Number($('#analysis-degree').value));$('#analysis-note').textContent='دوره: '+d.period+' | نقاط دارای اطلاعات: '+d.points.length+' | خط پیوسته: داده ثبت‌شده | خط‌چین: روند آماری. شاخص‌ها مقیاس عمودی مستقل دارند.';}
  catch(e){$('#analysis-summary').textContent=e.message;}
  finally{if(btn)btn.disabled=false;}
 }
-$('#analysis-mode')?.addEventListener('change',()=>{let daily=$('#analysis-mode').value==='daily';$('#analysis-month-wrap').hidden=!daily;$('#analysis-year-wrap').hidden=daily;});
+$('#analysis-mode')?.addEventListener('change',()=>{let mode=$('#analysis-mode').value;$('#analysis-month-wrap').hidden=mode!=='daily';$('#analysis-year-wrap').hidden=mode!=='monthly';$('#analysis-start-wrap').hidden=mode!=='range';$('#analysis-end-wrap').hidden=mode!=='range';});
 $('#analysis-run')?.addEventListener('click',runAnalysis);
-document.querySelectorAll('#analysis-metric-a,#analysis-metric-b,#analysis-degree').forEach(x=>x.addEventListener('change',runAnalysis));
+document.querySelectorAll('#analysis-metric-a,#analysis-metric-b,#analysis-degree,#analysis-year,#analysis-month,#analysis-start,#analysis-end').forEach(x=>x.addEventListener('change',runAnalysis));
 window.addEventListener('resize',()=>{if($('#analytics')?.classList.contains('active'))runAnalysis();});
 
 document.querySelector('[data-tab="analytics"]')?.addEventListener('click',()=>setTimeout(runAnalysis,0));
