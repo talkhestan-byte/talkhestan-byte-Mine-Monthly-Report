@@ -50,10 +50,12 @@ function drawAnalysis(points,keys,degree){
   const paired=points.map(p=>[p[first],p[second]]).filter(v=>v[0]!==null&&v[0]!==undefined&&v[1]!==null&&v[1]!==undefined&&Number.isFinite(Number(v[0]))&&Number.isFinite(Number(v[1]))).map(v=>[Number(v[0]),Number(v[1])]);
   if(paired.length>=2){const mx=paired.reduce((s,v)=>s+v[0],0)/paired.length,my=paired.reduce((s,v)=>s+v[1],0)/paired.length;const cov=paired.reduce((s,v)=>s+(v[0]-mx)*(v[1]-my),0),vx=paired.reduce((s,v)=>s+Math.pow(v[0]-mx,2),0),vy=paired.reduce((s,v)=>s+Math.pow(v[1]-my,2),0);const corr=vx&&vy?cov/Math.sqrt(vx*vy):null;summaries.push('همبستگی '+metricNames[first]+' و '+metricNames[second]+': '+(corr===null?'قابل محاسبه نیست':corr.toFixed(3))+' | تعداد زوج داده: '+paired.length);}
  }
- const prod=points.reduce((s,p)=>s+(p.production==null?0:Number(p.production)),0);
- const fuel=points.reduce((s,p)=>s+(p.diesel==null?0:Number(p.diesel)),0);
- const water=points.reduce((s,p)=>s+(p.water==null?0:Number(p.water)),0);
- if(prod>0){summaries.push('مصرف کل گازوئیل به‌ازای هر تن تولید: '+fmt(fuel/prod)+' تن/تن');summaries.push('مصرف آب به‌ازای هر تن تولید: '+fmt(water/prod)+' تانکر/تن');}
+ const fuelPairs=points.filter(p=>p.production!=null&&p.diesel!=null);
+ const waterPairs=points.filter(p=>p.production!=null&&p.water!=null);
+ const fuelProd=fuelPairs.reduce((s,p)=>s+Number(p.production),0),fuelTotal=fuelPairs.reduce((s,p)=>s+Number(p.diesel),0);
+ const waterProd=waterPairs.reduce((s,p)=>s+Number(p.production),0),waterTotal=waterPairs.reduce((s,p)=>s+Number(p.water),0);
+ if(fuelProd>0)summaries.push('گازوئیل به‌ازای هر تن تولید در روزهای دارای هر دو ثبت: '+fmt(fuelTotal/fuelProd)+' تن/تن');
+ if(waterProd>0)summaries.push('آب به‌ازای هر تن تولید در روزهای دارای هر دو ثبت: '+fmt(waterTotal/waterProd)+' تانکر/تن');
  $('#analysis-summary').innerHTML=keys.filter(k=>k!=='none').map(k=>'<span><i style="background:'+metricColors[k]+'"></i>'+metricNames[k]+'</span>').join('')+'<div>'+summaries.join('<br>')+'</div>';
 }
 async function runAnalysis(){
