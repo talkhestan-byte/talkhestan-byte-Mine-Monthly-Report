@@ -50,9 +50,14 @@ def require(req,manager=False):
  if manager and u['role']!='manager': raise HTTPException(403,'دسترسی مدیر لازم است')
  return u
 
+def normalize_digits(value):
+ value=str(value or '')
+ for a,b in zip('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩','01234567890123456789'): value=value.replace(a,b)
+ return value.replace('/','-').strip()
+
 def jdate(s):
  try:
-  y,m,d=map(int,s.split('-')); return jdatetime.date(y,m,d).togregorian().isoformat()
+  y,m,d=map(int,normalize_digits(s).split('-')); return jdatetime.date(y,m,d).togregorian().isoformat()
  except Exception: raise HTTPException(400,'تاریخ شمسی نامعتبر است؛ قالب 1405-01-01')
 def jshow(s):
  try:return jdatetime.date.fromgregorian(date=date.fromisoformat(s)).strftime('%Y/%m/%d')
@@ -112,6 +117,7 @@ def add_user(req:Request,username:str=Form(...),password:str=Form(...),role:str=
 def summary(req:Request,month:str=''):
  require(req)
  if not month: month=jdatetime.date.today().strftime('%Y-%m')
+ month=normalize_digits(month)
  start=jdate(month+'-01'); y,m=map(int,month.split('-')); nextm=jdatetime.date(y+1,1,1) if m==12 else jdatetime.date(y,m+1,1); end=nextm.togregorian().isoformat()
  d=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(start,end)); deliveries=rows('SELECT * FROM deliveries WHERE day>=? AND day<? ORDER BY day',(start,end)); drill=rows('SELECT * FROM drilling WHERE day>=? AND day<? ORDER BY day',(start,end)); ev=rows('SELECT * FROM events WHERE day>=? AND day<? ORDER BY day',(start,end)); cad=rows('SELECT * FROM cadastral WHERE month=?',(month,))
  incoming=sum(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'] for x in d if x['kind']=='work'); production=sum(x['production'] for x in d); worked=sum(1 for x in d if x['kind']=='work');
@@ -156,6 +162,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   return {'mode':mode,'period':start_date+' تا '+end_date,'points':points}
  if mode=='daily':
   if not month: month=jdatetime.date.today().strftime('%Y-%m')
+  month=normalize_digits(month)
   try:
    jy,jm=map(int,month.split('-'))
    start=jdatetime.date(jy,jm,1)
@@ -174,7 +181,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
    points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(d['electricity'],3) if d else None})
    cur+=timedelta(days=1)
   return {'mode':mode,'period':month,'points':points}
- try: start=jdatetime.date(year,1,1); end=jdatetime.date(year+1,1,1)
+ try: year=int(normalize_digits(year)); start=jdatetime.date(year,1,1); end=jdatetime.date(year+1,1,1)
  except Exception: raise HTTPException(400,'سال شمسی نامعتبر است')
  sg=start.togregorian().isoformat(); eg=end.togregorian().isoformat()
  ds=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(sg,eg))
