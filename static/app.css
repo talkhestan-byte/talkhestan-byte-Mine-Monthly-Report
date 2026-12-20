@@ -13,3 +13,6 @@
 .nav:hover,.raised:hover{filter:brightness(1.04)}
 [hidden]{display:none!important}
 @media(max-width:760px){.analysis-controls{align-items:stretch}.analysis-controls label{flex:1 1 42%;min-width:0}.analysis-controls input,.analysis-controls select{max-width:none;width:100%}#analysis-chart{height:300px}}
+
+.server-clock{display:inline-block;background:#102e65;color:#fff;border:2px inset #b9c5d8;padding:5px 9px;margin:3px;font-family:Tahoma,monospace;font-weight:bold;direction:rtl;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[name="day"],input[name="month"],#month,#analysis-month,#analysis-start,#analysis-end{direction:ltr;text-align:center;unicode-bidi:plaintext}
