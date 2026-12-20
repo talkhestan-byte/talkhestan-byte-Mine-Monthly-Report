@@ -216,3 +216,8 @@ th{font-size:14px;font-weight:bold;background:#c0c0c0}
  .form-grid{grid-template-columns:1fr}
  .form-grid .wide{grid-column:auto}
 }
+
+.statusbar{display:flex;align-items:center;gap:12px;min-height:34px;padding:5px 12px;background:#c0c0c0;border:3px ridge #eee;font-size:12px}
+.status-led{width:15px;height:15px;border-radius:50%;background:#20b52a;border:2px ridge #ddd;box-shadow:0 0 2px #064}
+.status-spacer{flex:1}
+@media(max-width:520px){.statusbar{flex-wrap:wrap;font-size:10px;gap:7px}.status-spacer{display:none}}
