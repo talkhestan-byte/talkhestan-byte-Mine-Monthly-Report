@@ -1,6 +1,6 @@
 from pathlib import Path
 import sqlite3, secrets, hashlib, hmac, os
-from datetime import date
+from datetime import date, timedelta
 from fastapi import FastAPI, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -126,9 +126,25 @@ def toggle_user(req:Request,uid:int):
 
 
 @app.get('/api/analytics')
-def analytics(req:Request,mode:str='daily',month:str='',year:int=1405):
+def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date:str='',end_date:str=''):
  require(req)
- if mode not in ('daily','monthly'): raise HTTPException(400,'نوع تحلیل نامعتبر است')
+ if mode not in ('daily','monthly','range'): raise HTTPException(400,'نوع تحلیل نامعتبر است')
+ if mode=='range':
+  sg=jdate(start_date); eg=jdate(end_date)
+  if eg<sg: raise HTTPException(400,'تاریخ پایان نباید قبل از تاریخ شروع باشد')
+  if (date.fromisoformat(eg)-date.fromisoformat(sg)).days>730: raise HTTPException(400,'بازه انتخابی حداکثر دو سال است')
+  ds=rows('SELECT * FROM daily WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
+  ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
+  dm={x['day']:x for x in ds}; lm={}
+  for x in ls:
+   z=lm.setdefault(x['day'],{'diesel':None,'water':None})
+   if x['kind'] in z:z[x['kind']]=(z[x['kind']] or 0)+x['quantity']
+  points=[]; cur=date.fromisoformat(sg); last=date.fromisoformat(eg)
+  while cur<=last:
+   k=cur.isoformat(); d=dm.get(k); l=lm.get(k,{})
+   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(d['electricity'],3) if d else None})
+   cur+=timedelta(days=1)
+  return {'mode':mode,'period':start_date+' تا '+end_date,'points':points}
  if mode=='daily':
   if not month: month=jdatetime.date.today().strftime('%Y-%m')
   try:
