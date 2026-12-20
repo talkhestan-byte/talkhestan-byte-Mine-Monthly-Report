@@ -1,1 +1,47 @@
 const $=s=>document.querySelector(s);const fmt=n=>Number(n||0).toLocaleString('fa-IR',{maximumFractionDigits:2});document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#'+b.dataset.tab).classList.add('active')}));async function load(){const month=$('#month')?.value||'1405-01';const r=await fetch('/api/summary?month='+encodeURIComponent(month));if(!r.ok)return;const d=await r.json();const items=[['روزهای ثبت‌شده',d.days],['روزهای کاری',d.worked_days],['تعطیلی',d.holidays],['ورودی سیلو (تن)',fmt(d.incoming_tons)],['تولید (تن)',fmt(d.production_tons)],['اختلاف دپو (تن)',fmt(d.stock_difference)],['گازوئیل (تن)',fmt(d.diesel_tons)],['آب (تانکر)',fmt(d.water_tankers)],['حفاری (متر)',fmt(d.drilling_meters)],['مصرف برق',fmt(d.electricity)],['باطله کاداستر (تن)',fmt(d.cadastral_waste)],['مصالح کاداستر (تن)',fmt(d.cadastral_material)]];$('#cards').innerHTML=items.map(x=>'<div class="metric"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');$('#daily-table tbody').innerHTML=d.daily.map(x=>'<tr><td>'+x.display_day+'</td><td>'+x.kind+'</td><td>'+fmt(x.truck_count)+'</td><td>'+fmt(x.bucket_count)+'</td><td>'+fmt(x.incoming)+'</td><td>'+fmt(x.production)+'</td><td>'+fmt(x.electricity)+'</td><td>'+(x.reason||x.notes||'')+'</td></tr>').join('');$('#delivery-list').innerHTML='<h2>محموله‌های ثبت‌شده</h2>'+table(d.deliveries,['display_day','kind','quantity','unit','note']);$('#drilling-list').innerHTML='<h2>سوابق حفاری</h2>'+table(d.drilling,['display_day','kind','holes','meters','workers','part_time','leave_count','reason']);$('#events-list').innerHTML='<h2>سوابق آزمایش و آتشباری</h2>'+table(d.events_list,['display_day','kind','sample_no','description']);}function table(a,keys){if(!a.length)return '<p>هنوز اطلاعاتی ثبت نشده است.</p>';return '<div class="table-wrap"><table><thead><tr>'+keys.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+a.map(x=>'<tr>'+keys.map(k=>'<td>'+String(x[k]??'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}$('#refresh')?.addEventListener('click',load);$('#month')?.addEventListener('change',load);async function settings(){const r=await fetch('/api/settings');if(!r.ok)return;const d=await r.json();if($('#set-truck'))$('#set-truck').value=d.truck_weight;if($('#set-bucket'))$('#set-bucket').value=d.bucket_weight;if($('#truck_weight'))$('#truck_weight').value=d.truck_weight;if($('#bucket_weight'))$('#bucket_weight').value=d.bucket_weight;}load();settings();
+
+const metricNames={production:'تولید (تن)',incoming:'ورودی سیلو (تن)',diesel:'گازوئیل (تن)',water:'آب (تانکر)',electricity:'مصرف برق'};
+const metricColors={production:'#1769aa',incoming:'#16845b',diesel:'#d47718',water:'#168caa',electricity:'#8a4ab5'};
+function polyFit(points,degree){
+ const n=degree+1,A=Array.from({length:n},()=>Array(n+1).fill(0));
+ for(let r=0;r<n;r++){for(let c=0;c<n;c++)A[r][c]=points.reduce((s,p)=>s+Math.pow(p.x,r+c),0);A[r][n]=points.reduce((s,p)=>s+p.y*Math.pow(p.x,r),0);}
+ for(let i=0;i<n;i++){let pivot=i;for(let j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[pivot][i]))pivot=j;[A[i],A[pivot]]=[A[pivot],A[i]];if(Math.abs(A[i][i])<1e-10)return null;let div=A[i][i];for(let k=i;k<=n;k++)A[i][k]/=div;for(let j=0;j<n;j++)if(j!==i){let f=A[j][i];for(let k=i;k<=n;k++)A[j][k]-=f*A[i][k];}}
+ return A.map(row=>row[n]);
+}
+function fitValue(co,x){return co.reduce((s,v,i)=>s+v*Math.pow(x,i),0)}
+function drawAnalysis(points,keys,degree){
+ const canvas=$('#analysis-chart');if(!canvas)return;
+ const rect=canvas.getBoundingClientRect(),w=Math.max(320,rect.width),h=360,dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.height=h+'px';const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const L=42,R=18,T=24,B=48,pw=w-L-R,ph=h-T-B;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#d5d5d5';ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){let y=T+ph*i/4;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();}
+ ctx.fillStyle='#333';ctx.font='12px Tahoma';ctx.textAlign='center';
+ points.forEach((p,i)=>{if(points.length<=15||i%Math.ceil(points.length/12)===0){let x=L+(points.length<2?pw/2:pw*i/(points.length-1));ctx.fillText(p.label,x,h-18);}});
+ const summaries=[];
+ keys.forEach(key=>{
+  if(key==='none')return;
+  const raw=points.map((p,i)=>({x:i,y:p[key]})).filter(p=>p.y!==null&&p.y!==undefined&&Number.isFinite(Number(p.y))).map(p=>({...p,y:Number(p.y)}));
+  if(!raw.length){summaries.push(metricNames[key]+': داده‌ای ثبت نشده');return;}
+  const min=Math.min(0,...raw.map(p=>p.y)),max=Math.max(...raw.map(p=>p.y)),span=max-min||1;
+  const yy=v=>T+ph-(v-min)/span*ph,xx=i=>L+(points.length<2?pw/2:pw*i/(points.length-1));
+  ctx.strokeStyle=metricColors[key];ctx.lineWidth=2.5;ctx.beginPath();raw.forEach((p,j)=>{if(j)ctx.lineTo(xx(p.x),yy(p.y));else ctx.moveTo(xx(p.x),yy(p.y));});ctx.stroke();
+  raw.forEach(p=>{ctx.beginPath();ctx.arc(xx(p.x),yy(p.y),3.5,0,Math.PI*2);ctx.fillStyle=metricColors[key];ctx.fill();});
+  const fit=polyFit(raw,Math.min(degree,raw.length-1));
+  if(fit&&raw.length>degree){ctx.save();ctx.setLineDash([7,5]);ctx.lineWidth=1.8;ctx.strokeStyle=metricColors[key];ctx.beginPath();for(let i=0;i<points.length;i++){let x=xx(i),v=Math.max(min,Math.min(max,fitValue(fit,i)));if(i)ctx.lineTo(x,yy(v));else ctx.moveTo(x,yy(v));}ctx.stroke();ctx.restore();}
+  summaries.push(metricNames[key]+' | کمینه '+fmt(min)+'، بیشینه '+fmt(max)+(fit?' | روند درجه '+degree:' | داده ناکافی برای خط روند'));
+ });
+ $('#analysis-summary').innerHTML=keys.filter(k=>k!=='none').map(k=>'<span><i style="background:'+metricColors[k]+'"></i>'+metricNames[k]+'</span>').join('')+'<div>'+summaries.join('　•　')+'</div>';
+}
+async function runAnalysis(){
+ const mode=$('#analysis-mode')?.value||'daily',month=$('#analysis-month')?.value||'1405-01',year=$('#analysis-year')?.value||'1405';
+ const url='/api/analytics?mode='+mode+(mode==='daily'?'&month='+encodeURIComponent(month):'&year='+encodeURIComponent(year));
+ const btn=$('#analysis-run');if(btn)btn.disabled=true;
+ try{const r=await fetch(url);const d=await r.json();if(!r.ok)throw new Error(d.detail||'خطا در دریافت اطلاعات');const a=$('#analysis-metric-a').value,b=$('#analysis-metric-b').value;drawAnalysis(d.points,[a,b],Number($('#analysis-degree').value));$('#analysis-note').textContent='دوره: '+d.period+' | نقاط دارای اطلاعات: '+d.points.length+' | خط پیوسته: داده ثبت‌شده | خط‌چین: روند آماری. شاخص‌ها مقیاس عمودی مستقل دارند.';}
+ catch(e){$('#analysis-summary').textContent=e.message;}
+ finally{if(btn)btn.disabled=false;}
+}
+$('#analysis-mode')?.addEventListener('change',()=>{let daily=$('#analysis-mode').value==='daily';$('#analysis-month-wrap').hidden=!daily;$('#analysis-year-wrap').hidden=daily;});
+$('#analysis-run')?.addEventListener('click',runAnalysis);
+document.querySelectorAll('#analysis-metric-a,#analysis-metric-b,#analysis-degree').forEach(x=>x.addEventListener('change',runAnalysis));
+window.addEventListener('resize',()=>{if($('#analytics')?.classList.contains('active'))runAnalysis();});
