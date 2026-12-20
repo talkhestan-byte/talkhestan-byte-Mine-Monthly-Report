@@ -124,6 +124,51 @@ def get_users(req:Request):
 def toggle_user(req:Request,uid:int):
  require(req,True);c=conn();c.execute('UPDATE users SET active=1-active WHERE id=? AND username<>\'admin\'',(uid,));c.commit();c.close();return RedirectResponse('/',303)
 
+
+@app.get('/api/analytics')
+def analytics(req:Request,mode:str='daily',month:str='',year:int=1405):
+ require(req)
+ if mode not in ('daily','monthly'): raise HTTPException(400,'نوع تحلیل نامعتبر است')
+ if mode=='daily':
+  if not month: month=jdatetime.date.today().strftime('%Y-%m')
+  try:
+   jy,jm=map(int,month.split('-'))
+   start=jdatetime.date(jy,jm,1)
+   nxt=jdatetime.date(jy+1,1,1) if jm==12 else jdatetime.date(jy,jm+1,1)
+  except Exception: raise HTTPException(400,'ماه شمسی نامعتبر است')
+  start_g=start.togregorian().isoformat(); end_g=nxt.togregorian().isoformat()
+  ds=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(start_g,end_g))
+  ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<? ORDER BY day',(start_g,end_g))
+  keys=sorted(set([x['day'] for x in ds]+[x['day'] for x in ls]))
+  dm={x['day']:x for x in ds}; lm={}
+  for x in ls:
+   z=lm.setdefault(x['day'],{'diesel':0.0,'water':0.0})
+   if x['kind'] in z:z[x['kind']]+=x['quantity']
+  points=[]
+  for k in keys:
+   d=dm.get(k); l=lm.get(k,{})
+   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if 'diesel' in l else None,'water':round(l['water'],3) if 'water' in l else None,'electricity':round(d['electricity'],3) if d else None})
+  return {'mode':mode,'period':month,'points':points}
+ try: start=jdatetime.date(year,1,1); end=jdatetime.date(year+1,1,1)
+ except Exception: raise HTTPException(400,'سال شمسی نامعتبر است')
+ sg=start.togregorian().isoformat(); eg=end.togregorian().isoformat()
+ ds=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(sg,eg))
+ ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<? ORDER BY day',(sg,eg))
+ buckets={}
+ for i in range(1,13):
+  key=f'{year}-{i:02d}'; buckets[key]={'label':f'{i:02d}','production':0.0,'incoming':0.0,'diesel':0.0,'water':0.0,'electricity':0.0,'has_daily':False,'has_diesel':False,'has_water':False}
+ for d in ds:
+  jd=jdatetime.date.fromgregorian(date=date.fromisoformat(d['day'])); b=buckets[f'{jd.year}-{jd.month:02d}']
+  b['has_daily']=True;b['production']+=d['production'];b['incoming']+=d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'];b['electricity']+=d['electricity']
+ for x in ls:
+  jd=jdatetime.date.fromgregorian(date=date.fromisoformat(x['day'])); b=buckets[f'{jd.year}-{jd.month:02d}']
+  if x['kind']=='diesel':b['diesel']+=x['quantity'];b['has_diesel']=True
+  if x['kind']=='water':b['water']+=x['quantity'];b['has_water']=True
+ points=[]
+ for b in buckets.values():
+  points.append({'label':b['label'],'production':round(b['production'],3) if b['has_daily'] else None,'incoming':round(b['incoming'],3) if b['has_daily'] else None,'electricity':round(b['electricity'],3) if b['has_daily'] else None,'diesel':round(b['diesel'],3) if b['has_diesel'] else None,'water':round(b['water'],3) if b['has_water'] else None})
+ return {'mode':mode,'period':str(year),'points':points}
+
 if __name__ == '__main__':
     import uvicorn
     uvicorn.run('main:app', host='0.0.0.0', port=8088, reload=False)
