@@ -8,6 +8,7 @@ from fastapi.templating import Jinja2Templates
 import jdatetime
 
 FROZEN=bool(getattr(sys,'frozen',False))
+NO_LOGIN=FROZEN
 BASE=Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
 RESOURCE_BASE=Path(getattr(sys,'_MEIPASS',BASE))
 DATA=BASE/'data'; DATA.mkdir(exist_ok=True)
@@ -45,6 +46,7 @@ def init():
 init()
 
 def who(req):
+ if NO_LOGIN: return {'id':0,'username':'مدیر','role':'manager'}
  sid=req.cookies.get('mine_session'); return SESSIONS.get(sid)
 def require(req,manager=False):
  u=who(req)
@@ -76,7 +78,9 @@ def home(req:Request):
  this_month=jdatetime.date.fromgregorian(date=now.date()).strftime('%Y-%m')
  return templates.TemplateResponse('index.html',{'request':req,'user':u,'today':today,'this_month':this_month,'manager':u['role']=='manager'})
 @app.get('/login',response_class=HTMLResponse)
-def login_page(req:Request):return templates.TemplateResponse('login.html',{'request':req,'error':''})
+def login_page(req:Request):
+  if NO_LOGIN: return RedirectResponse('/',303)
+  return templates.TemplateResponse('login.html',{'request':req,'error':''})
 @app.post('/login')
 def login(req:Request,username:str=Form(...),password:str=Form(...)):
  r=rows('SELECT * FROM users WHERE username=? AND active=1',(username,))
