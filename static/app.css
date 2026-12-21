@@ -295,3 +295,29 @@ body{min-width:1180px;background:#c0c0c0}
 #dashboard{background-color:#c0c0c0}
 #dashboard .section-head,#dashboard h2,#dashboard .table-wrap{position:relative}
 @media(max-width:900px){#dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr))}#dashboard .metric{grid-template-columns:100px minmax(0,1fr)}#dashboard .metric-icon{width:96px}#dashboard .metric-icon img{width:94px;height:90px}#dashboard .metric-label{font-size:20px!important}#dashboard .metric strong{font-size:30px}}
+
+
+/* Final reference layout: quarry photo, Windows raised controls and exact six-card order */
+#dashboard.panel{
+ background-color:#c0c0c0;
+ background-image:linear-gradient(90deg,rgba(192,192,192,.30),rgba(192,192,192,.82) 20%,rgba(192,192,192,.94) 100%),url("https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1250&h=1250&q=88");
+ background-size:cover;
+ background-position:center;
+ background-repeat:no-repeat;
+}
+#dashboard .window-titlebar{background:#000080;border:3px ridge #eee;height:48px}
+#dashboard .section-head{background:rgba(192,192,192,.94)}
+#dashboard .metric{background:rgba(212,212,216,.96)}
+#dashboard .metric-label{font-size:23px!important}
+#dashboard .metric strong{font-size:36px}
+#dashboard #daily-table{min-width:780px}
+#dashboard #daily-table th{font-size:19px}
+#dashboard #daily-table td{font-size:19px;font-weight:600}
+.sidebar:after{content:"تعاونی معدنی\A زرین ماسه همدان\A ▲ ▲ ▲";white-space:pre;line-height:1.55;text-align:center;color:#f4c84a;background:linear-gradient(160deg,#161616,#303030);border:3px ridge #777;padding:12px 4px;margin-top:auto;font-size:17px;font-weight:900}
+@media(max-width:900px){
+ #dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #dashboard .metric{grid-template-columns:88px minmax(0,1fr);height:118px;min-height:118px}
+ #dashboard .metric-icon img{width:82px;height:80px}
+ #dashboard .metric-label{font-size:17px!important}
+ #dashboard .metric strong{font-size:24px}
+}
