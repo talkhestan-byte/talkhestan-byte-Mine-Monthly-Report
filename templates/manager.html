@@ -11,23 +11,23 @@
 <header class="manager-top">
   <div class="manager-brandmark" aria-hidden="true"><svg viewBox="0 0 150 72"><path d="M4 64 43 18 59 38 79 5 145 64 111 51 96 58 79 29 60 58 43 42 25 64Z" fill="url(#mg)"/><path d="m43 18 8 13-8-4-8 8Zm36-13 11 21-11-7-9 13Zm32 23 13 17-13-6-9 10Z" fill="#fff0b4"/><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1ad"/><stop offset=".42" stop-color="#f5c44b"/><stop offset="1" stop-color="#a76a09"/></linearGradient></defs></svg></div>
   <div class="manager-brand"><h1>داشبورد مدیر معدن</h1><small>شرکت تعاونی و معدنی زرین ماسه</small></div>
-  <button class="manager-bell" type="button" aria-label="هشدارها" onclick="document.getElementById('manager-alert-section').scrollIntoView({behavior:'smooth'})">♟<i id="manager-alert-count">۰</i></button>
+  <button class="manager-bell" type="button" aria-label="هشدارها" onclick="document.getElementById('manager-alert-section').scrollIntoView({behavior:'smooth'})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><i id="manager-alert-count">۰</i></button>
 </header>
 <main class="manager-main">
   <section class="manager-hero">
     <div class="manager-toolbar">
-      <label><span aria-hidden="true">▦</span><select id="manager-month" data-default-month="{{ this_month }}" aria-label="انتخاب ماه گزارش"></select><span aria-hidden="true">⌄</span></label>
+      <label><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><select id="manager-month" data-default-month="{{ this_month }}" aria-label="انتخاب ماه گزارش"></select><span aria-hidden="true">⌄</span></label>
       <button id="manager-refresh" type="button"><span>⟳</span> به‌روزرسانی</button>
     </div>
 
   </section>
   <section class="manager-kpis" id="manager-kpis">
-    <article class="manager-kpi kpi-work"><span class="kpi-icon">▦</span><span class="kpi-label">روزهای کاری</span><strong>—</strong><small>از روزهای ثبت‌شده</small><div class="kpi-progress"><i></i></div></article>
-    <article class="manager-kpi kpi-incoming"><span class="kpi-icon">🚚</span><span class="kpi-label">ورودی سیلو</span><strong>—</strong><small>تن</small></article>
-    <article class="manager-kpi kpi-production"><span class="kpi-icon">▥</span><span class="kpi-label">تولید سنگ‌شکن</span><strong>—</strong><small>تن</small></article>
-    <article class="manager-kpi kpi-diesel"><span class="kpi-icon">⛽</span><span class="kpi-label">گازوئیل مصرفی</span><strong>—</strong><small>لیتر / واحد ثبت‌شده</small></article>
-    <article class="manager-kpi kpi-water"><span class="kpi-icon">💧</span><span class="kpi-label">آب مصرفی</span><strong>—</strong><small>مترمکعب / تانکر ثبت‌شده</small></article>
-    <article class="manager-kpi kpi-drilling"><span class="kpi-icon">🚜</span><span class="kpi-label">متراژ حفاری</span><strong>—</strong><small>متر</small></article>
+    <article class="manager-kpi kpi-work"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">روزهای کاری</span><strong>—</strong><small>از روزهای ثبت‌شده</small><div class="kpi-progress"><i></i></div></article>
+    <article class="manager-kpi kpi-incoming"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h5l3 4v3h-8zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4m12 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">ورودی سیلو</span><strong>—</strong><small>تن</small></article>
+    <article class="manager-kpi kpi-production"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4v-4l6 4V5h5v16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">تولید سنگ‌شکن</span><strong>—</strong><small>تن</small></article>
+    <article class="manager-kpi kpi-diesel"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4h11v17M2 21h15M7 8h5M15 7h2l3 3v8a2 2 0 0 0 4 0v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">گازوئیل مصرفی</span><strong>—</strong><small>لیتر / واحد ثبت‌شده</small></article>
+    <article class="manager-kpi kpi-water"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2S5 11 5 15a7 7 0 0 0 14 0c0-4-7-13-7-13Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">آب مصرفی</span><strong>—</strong><small>مترمکعب / تانکر ثبت‌شده</small></article>
+    <article class="manager-kpi kpi-drilling"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l4-5 5 1 3-6 3 1-2 7h5l2 3H2zM4 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">متراژ حفاری</span><strong>—</strong><small>متر</small></article>
   </section>
   <section class="manager-panel manager-chart-panel">
     <div class="manager-panel-head"><h2>مقایسه ورودی و تولید</h2><span class="manager-live-dot">● اطلاعات ثبت‌شده</span></div>
@@ -41,7 +41,7 @@
     <p class="manager-note">مقایسه بر اساس داده‌های روزانه ثبت‌شده در ماه انتخابی</p>
   </section>
   <section class="manager-panel">
-    <div class="manager-panel-head"><h2>سایر اطلاعات و عملیات</h2><span class="manager-gold-icon">▥</span></div>
+    <div class="manager-panel-head"><h2>سایر اطلاعات و عملیات</h2><span class="manager-gold-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12h4v8zm6 0V7h4v13zm6 0V3h4v17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
     <div id="manager-operations" class="manager-operations">
       <div class="manager-operation"><span>دپوی باطله</span><b>—</b></div><div class="manager-operation"><span>روزهای بدون بار</span><b>—</b></div>
       <div class="manager-operation"><span>روزهای تعطیل</span><b>—</b></div><div class="manager-operation"><span>مصرف برق</span><b>—</b></div>
@@ -76,10 +76,10 @@
 </main>
 <nav class="manager-bottom-nav" aria-label="منوی مدیر">
   <form method="post" action="/logout"><button type="submit"><span>⇥</span>خروج</button></form>
-  <a href="#manager-chart"><span>▥</span>نمودارها</a>
-  <a href="#" class="active"><span>⌂</span>داشبورد</a>
-  <a href="#manager-days"><span>▤</span>گزارش‌ها</a>
-  <a href="#manager-admin"><span>⚙</span>تنظیمات</a>
+  <a href="#manager-chart"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12h4v8zm6 0V7h4v13zm6 0V3h4v17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>نمودارها</a>
+  <a href="#" class="active"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>داشبورد</a>
+  <a href="#manager-days"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H6zM14 2v6h5M9 13h7m-7 4h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>گزارش‌ها</a>
+  <a href="#manager-admin"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 12l-2-1 2-4 3 1 2-2-1-3 4-1 1 3h3l1-3 4 2-1 3 2 2 3-1 1 4-3 1v3l2 2-2 4-3-1-2 2 1 3-4 1-1-3h-3l-1 3-4-2 1-3-2-2-3 1-1-4 3-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تنظیمات</a>
 </nav>
 <script>window.MINE_PERMISSIONS={{ permissions|tojson }};</script>
 <script src="/static/manager-dashboard.js"></script>
