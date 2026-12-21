@@ -112,3 +112,23 @@ async function loadUserPermissions(){
  }));
 }
 loadUserPermissions();
+
+function applyOperatorPermissions(){
+ const p=window.MINE_PERMISSIONS||{};
+ const map={dashboard:'dashboard.view',analytics:'analytics.view',daily:'daily.view',delivery:'delivery.view',drilling:'drilling.view',events:'events.view',cadastral:'cadastral.view'};
+ Object.entries(map).forEach(([tab,key])=>{
+  if(p[key]===false){
+   document.querySelectorAll('[data-tab="'+tab+'"]').forEach(x=>x.hidden=true);
+   const panel=$('#'+tab);if(panel)panel.hidden=true;
+  }
+  const panel=$('#'+tab);
+  if(panel&&tab!=='dashboard'&&p[key]===true&&panel.querySelector('form')){
+   const createKey=tab+'.create';
+   if(p[createKey]===false)panel.querySelectorAll('form').forEach(x=>x.hidden=true);
+  }
+  if(tab==='daily'&&panel&&p['daily.edit']===false){/* daily create remains available; edit of existing dates is enforced by server */}
+ });
+ const first=document.querySelector('.sidebar .nav:not([hidden])');
+ if(first&&!document.querySelector('.sidebar .nav.active:not([hidden])'))first.click();
+}
+applyOperatorPermissions();
