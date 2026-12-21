@@ -2,13 +2,13 @@
 body.manager-view{--gold:#e7a91d;--gold2:#ffd16a;--black:#050607;--panel:#151719;--line:#8c6725;background:var(--black)!important;color:#f8f6ef!important;font-family:Vazirmatn,Tahoma,Arial,sans-serif;margin:0;min-width:0!important;padding-bottom:82px}
 body.manager-view *{box-sizing:border-box}
 .manager-top{height:86px;background:linear-gradient(110deg,#020303,#111315 65%,#030303);border-bottom:2px solid #b98620;display:flex;align-items:center;gap:12px;padding:8px 15px;position:relative}
-.manager-brandmark{font-size:43px;color:#e5ad2b;text-shadow:0 2px 12px #9a6b12;line-height:1}
+.manager-brandmark{width:76px;flex:0 0 76px;line-height:0;filter:drop-shadow(0 0 7px #d99a25)}.manager-brandmark svg{display:block;width:100%;height:auto}
 .manager-brand{flex:1;text-align:center}.manager-brand h1{font-size:21px;line-height:1.45;color:#e9ad25;margin:0;font-weight:900}.manager-brand small{font-size:12px;color:#f4d18a}
 .manager-bell{position:relative;border:0;background:transparent;color:#fff;font-size:27px;width:42px}.manager-bell i{position:absolute;top:-2px;right:0;background:#e21c24;color:white;font-style:normal;font-size:10px;border-radius:50%;width:19px;height:19px;display:grid;place-items:center}
 .manager-main{max-width:520px;margin:0 auto;padding:0 9px;display:grid;gap:10px}
 .manager-hero{height:188px;margin:0 -9px;position:relative;background-image:linear-gradient(0deg,#080a0bcc,#0000 75%),url('/static/manager-quarry-bg.jpg');background-size:cover;background-position:center 52%;overflow:hidden;border-bottom:1px solid #7d632b}
-.manager-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,transparent 0 32%,#343638 33% 38%,#a99a7d 39% 45%,#45413a 46% 53%,#b7a17d 54% 60%,#34302b 61%);opacity:.88}
-.manager-hero:after{content:"";position:absolute;left:8%;right:8%;bottom:28px;height:70px;background:linear-gradient(90deg,transparent,#17191a 10% 19%,transparent 20% 33%,#262421 34% 54%,transparent 55%);clip-path:polygon(0 72%,18% 60%,25% 15%,32% 60%,42% 55%,50% 25%,60% 57%,78% 60%,100% 72%,100% 100%,0 100%);opacity:.85}
+.manager-hero:before{content:none}
+.manager-hero:after{content:none}
 .manager-toolbar{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:13px 12px}
 .manager-toolbar label{flex:1;display:flex;align-items:center;gap:9px;background:#101315ed;border:1px solid #6f5b35;border-radius:12px;padding:8px 10px;font-size:11px;color:#fff}
 .manager-toolbar select{flex:1;min-width:0;background:transparent;border:0;color:#fff;font:inherit;font-weight:700;outline:none}.manager-toolbar select option{background:#161616;color:#fff}
@@ -32,3 +32,19 @@ body.manager-view *{box-sizing:border-box}
 .manager-permission-user{border-top:1px solid #444;padding:9px 0}.manager-permission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font-size:10px}.manager-permission-grid label{display:flex;align-items:center;gap:4px}.manager-permission-grid input{width:auto}.manager-bottom-nav{position:fixed;z-index:5;bottom:0;left:0;right:0;height:72px;padding:5px max(8px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;justify-content:space-around;align-items:center;background:linear-gradient(#111416,#030404);border-top:1px solid #6d5424;box-shadow:0 -5px 18px #000b}.manager-bottom-nav a,.manager-bottom-nav form{flex:1;min-width:0;text-align:center;text-decoration:none;color:#ddd;font-size:9px}.manager-bottom-nav button{border:0;background:transparent;color:#ddd;font:inherit}.manager-bottom-nav span{display:block;font-size:23px;line-height:1.2;margin-bottom:2px;color:#ddd}.manager-bottom-nav .active{background:linear-gradient(#ffdc7b,#c8860b);color:#15100a;border:1px solid #ffe29c;border-radius:14px;padding:5px 0;font-weight:900}.manager-bottom-nav .active span{color:#17120a}.manager-footer{display:none}
 @media(min-width:600px){.manager-main{max-width:760px}.manager-hero{height:230px}.manager-kpi{min-height:130px}.manager-bottom-nav{max-width:760px;left:50%;right:auto;width:100%;transform:translateX(-50%);border-radius:16px 16px 0 0}}
 @media(max-width:380px){.manager-brand h1{font-size:18px}.manager-brand small{font-size:10px}.manager-kpi{min-height:106px;padding:7px 4px}.manager-kpi strong{font-size:19px}.manager-kpi .kpi-label{font-size:10px}.manager-operations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* High-gloss finish matched to the reference dashboard */
+.manager-top{background:linear-gradient(180deg,#202326 0%,#08090a 34%,#020303 100%);box-shadow:inset 0 1px 0 #ffffff32,0 4px 14px #000b}
+.manager-kpi{isolation:isolate;box-shadow:inset 0 2px 2px #ffffff55,inset 0 -9px 16px #0008,0 4px 10px #000b}
+.manager-kpi:after{z-index:0;background:linear-gradient(155deg,#ffffff58 0%,#ffffff19 17%,transparent 42%,#00000022 72%,#00000055 100%);border-radius:inherit}
+.manager-kpi>*{position:relative;z-index:1}
+.kpi-work{background:linear-gradient(160deg,#23a84c 0%,#087333 28%,#00421e 72%,#002812 100%)}
+.kpi-incoming{background:linear-gradient(160deg,#3a8ed9 0%,#0755a0 28%,#062c5b 72%,#03162f 100%)}
+.kpi-production{background:linear-gradient(160deg,#ffd15a 0%,#c88708 27%,#79500a 72%,#392304 100%)}
+.kpi-diesel{background:linear-gradient(160deg,#c75ad0 0%,#7d2588 30%,#45134e 75%,#220b2b 100%)}
+.kpi-water{background:linear-gradient(160deg,#38c6d5 0%,#087e92 30%,#075061 75%,#032b36 100%)}
+.kpi-drilling{background:linear-gradient(160deg,#a6c94e 0%,#628e25 30%,#365b16 75%,#172d0b 100%)}
+.manager-panel{background:linear-gradient(145deg,#292b2d 0%,#17191b 22%,#0c0e10 100%);box-shadow:inset 0 2px 2px #ffffff28,inset 0 -5px 12px #0009,0 4px 12px #000b}
+.manager-operation{background:linear-gradient(155deg,#55585a 0%,#303335 26%,#17191a 100%);box-shadow:inset 0 1px 1px #ffffff40,inset 0 -5px 8px #0008}
+.manager-bottom-nav{background:linear-gradient(180deg,#272a2d 0%,#101214 28%,#020303 100%);box-shadow:inset 0 1px 0 #ffffff32,0 -5px 18px #000b}
+.manager-bottom-nav .active{background:linear-gradient(160deg,#fff0a7 0%,#f3bd3e 34%,#c78308 100%);box-shadow:inset 0 2px 3px #fff8,0 2px 9px #0009}
