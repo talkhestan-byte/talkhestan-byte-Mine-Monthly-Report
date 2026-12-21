@@ -321,3 +321,21 @@ body{min-width:1180px;background:#c0c0c0}
  #dashboard .metric-label{font-size:17px!important}
  #dashboard .metric strong{font-size:24px}
 }
+
+
+/* Compact dashboard: half-scale dashboard canvas, centered in the available page */
+#dashboard.panel{
+  zoom:.5;
+  width:100%;
+  min-height:100vh;
+  margin-inline:auto;
+  transform:none;
+  transform-origin:top center;
+}
+@media(max-width:900px){
+  #dashboard.panel{
+    zoom:.5;
+    width:100%;
+    min-height:100vh;
+  }
+}
