@@ -70,3 +70,30 @@ body.manager-view *{box-sizing:border-box}
 .manager-hero-caption{z-index:2}
 
 @media(max-width:420px){.manager-hero{height:clamp(150px,37vw,190px)}.manager-toolbar{padding:12px 11px;gap:9px}.manager-toolbar label{padding:9px 10px;font-size:11px}.manager-toolbar button{padding:10px 12px;font-size:11px}}
+
+.manager-icon-defs{position:absolute;width:0;height:0;overflow:hidden}
+.manager-bell{display:grid;place-items:center;padding:0}
+.manager-bell>svg{width:32px;height:32px;filter:drop-shadow(0 2px 3px #000)}
+.manager-toolbar .toolbar-icon{width:27px;height:27px;flex:0 0 27px;color:#fff}
+.manager-kpi .kpi-icon{height:28px;display:grid;place-items:center;margin-bottom:4px}
+.manager-kpi .kpi-icon svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.9;filter:drop-shadow(0 2px 2px #0009)}
+.manager-kpi{border-style:solid;border-width:2px;position:relative}
+.manager-kpi:before{content:"";position:absolute;left:8%;right:8%;top:2px;height:35%;border-radius:14px 14px 45% 45%;background:linear-gradient(180deg,#ffffff45,#ffffff08 55%,transparent);pointer-events:none;z-index:0}
+.manager-kpi:after{background:linear-gradient(145deg,#ffffff55 0%,#ffffff1b 12%,transparent 34%,#00000012 60%,#00000065 100%)}
+.kpi-work{background:linear-gradient(155deg,#35d66a 0%,#0b963f 22%,#00642d 56%,#003719 100%);border-color:#5be783;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #001b0c,0 0 7px #20bb5a66,0 5px 10px #000b}
+.kpi-incoming{background:linear-gradient(155deg,#65b8ff 0%,#1476d0 22%,#06488c 58%,#031b3e 100%);border-color:#6bb8f5;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #001026,0 0 7px #258fe766,0 5px 10px #000b}
+.kpi-production{background:linear-gradient(155deg,#ffe18a 0%,#e5a51b 22%,#a66b06 58%,#4b2c02 100%);border-color:#ffdb68;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #291700,0 0 8px #d89a2566,0 5px 10px #000b}
+.kpi-diesel{background:linear-gradient(155deg,#ef9cf3 0%,#a83ab4 22%,#70207c 58%,#2c0c3c 100%);border-color:#e18bea;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #19071e,0 0 8px #c34acb66,0 5px 10px #000b}
+.kpi-water{background:linear-gradient(155deg,#79e8f1 0%,#159fb3 22%,#087185 58%,#03303d 100%);border-color:#6ee4ec;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #00151c,0 0 8px #23c5d566,0 5px 10px #000b}
+.kpi-drilling{background:linear-gradient(155deg,#c7ed75 0%,#83b832 22%,#4b791d 58%,#1b350d 100%);border-color:#b8df65;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #0c1c05,0 0 8px #9dcc3e66,0 5px 10px #000b}
+.manager-kpi strong{font-weight:900;color:#fff;text-shadow:0 2px 3px #000b,0 0 8px #ffffff20}
+.manager-toolbar label{border-color:#c5a45d;box-shadow:inset 0 2px 3px #ffffff38,inset 0 -5px 8px #0008,0 5px 12px #000b}
+.manager-toolbar button{background:linear-gradient(180deg,#fff3b9 0%,#ffdc72 17%,#efb52e 48%,#c27b08 100%);border-color:#fff0b4;box-shadow:inset 0 2px 3px #fff,inset 0 -3px 5px #8c5100,0 5px 12px #000b}
+.manager-panel{border-color:#b28a3e;box-shadow:inset 0 2px 2px #ffffff35,inset 0 -7px 14px #000b,0 4px 12px #000b}
+.manager-panel h2{color:#ffd15c;text-shadow:0 1px 3px #000}
+.manager-operation{border-color:#55595b;box-shadow:inset 0 2px 2px #ffffff55,inset 0 -7px 10px #000b,0 3px 7px #000b}
+.manager-bottom-nav .nav-icon{height:30px;display:grid;place-items:center}
+.manager-bottom-nav .nav-icon svg,.manager-gold-icon svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.9;filter:drop-shadow(0 2px 2px #0008)}
+.manager-gold-icon svg{fill:currentColor;stroke:none}
+.manager-bottom-nav .active{border-color:#fff0b1;box-shadow:inset 0 2px 3px #fff,inset 0 -4px 8px #9a5c00,0 3px 10px #000b}
+@media(max-width:430px){.manager-kpi .kpi-icon svg{width:28px;height:28px}.manager-toolbar .toolbar-icon{width:25px;height:25px}}
