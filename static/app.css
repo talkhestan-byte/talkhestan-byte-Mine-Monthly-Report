@@ -292,6 +292,6 @@ body{min-width:1180px;background:#c0c0c0}
 #dashboard .metric-icon img{display:block;width:108px;height:100px;object-fit:contain;image-rendering:auto;filter:drop-shadow(1px 2px 1px #555)}
 #dashboard .metric-label{grid-column:2;grid-row:1;font-size:23px!important;font-weight:900;max-width:none!important;white-space:nowrap;color:#111}
 #dashboard .metric strong{grid-column:2;grid-row:2;font-size:36px;font-weight:900;color:#000080;white-space:nowrap}
-#dashboard{background-color:#c0c0c0;background-image:url('/static/mine-dashboard-background.jpg');background-repeat:no-repeat;background-position:left 95px;background-size:460px 460px}
+#dashboard{background-color:#c0c0c0}
 #dashboard .section-head,#dashboard h2,#dashboard .table-wrap{position:relative}
 @media(max-width:900px){#dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr))}#dashboard .metric{grid-template-columns:100px minmax(0,1fr)}#dashboard .metric-icon{width:96px}#dashboard .metric-icon img{width:94px;height:90px}#dashboard .metric-label{font-size:20px!important}#dashboard .metric strong{font-size:30px}}
