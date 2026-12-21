@@ -98,7 +98,7 @@ def home(req:Request):
  now=datetime.now().astimezone()
  today=jdatetime.date.fromgregorian(date=now.date()).strftime('%Y-%m-%d')
  this_month=jdatetime.date.fromgregorian(date=now.date()).strftime('%Y-%m')
- return templates.TemplateResponse('index.html',{'request':req,'user':u,'today':today,'this_month':this_month,'manager':u['role']=='manager','permissions':user_permissions(u['id'])})
+ return templates.TemplateResponse('manager.html' if u['role']=='manager' else 'index.html',{'request':req,'user':u,'today':today,'this_month':this_month,'manager':u['role']=='manager','permissions':user_permissions(u['id'])})
 @app.get('/login',response_class=HTMLResponse)
 def login_page(req:Request):
   if NO_LOGIN: return RedirectResponse('/',303)
