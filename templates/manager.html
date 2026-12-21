@@ -2,53 +2,62 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050607">
 <title>داشبورد مدیر معدن</title>
 <link rel="stylesheet" href="/static/app.css">
 <link rel="stylesheet" href="/static/manager-dashboard.css">
 </head>
 <body class="manager-view">
 <header class="manager-top">
-  <div><small>شرکت تعاونی و معدنی زرین ماسه</small><h1>داشبورد مدیر معدن</h1></div>
-  <div class="manager-user">مدیر: {{ user.username }}</div>
-  <form method="post" action="/logout"><button class="manager-logout">خروج</button></form>
+  <div class="manager-brandmark" aria-hidden="true">⛰</div>
+  <div class="manager-brand"><h1>داشبورد مدیر معدن</h1><small>شرکت تعاونی و معدنی زرین ماسه</small></div>
+  <button class="manager-bell" type="button" aria-label="هشدارها" onclick="document.getElementById('manager-alert-section').scrollIntoView({behavior:'smooth'})">♟<i id="manager-alert-count">۰</i></button>
 </header>
 <main class="manager-main">
-  <section class="manager-toolbar">
-    <label>دوره گزارش <input id="manager-month" inputmode="numeric" value="{{ this_month }}" placeholder="۱۴۰۵-۰۱"></label>
-    <button id="manager-refresh" type="button">به‌روزرسانی</button>
-    <span id="manager-updated">در انتظار دریافت اطلاعات</span>
-  </section>
-  <section class="manager-section">
-    <div class="manager-section-title"><h2>نمای کلی عملکرد</h2><span id="manager-status" class="manager-status">در حال اتصال</span></div>
-    <div id="manager-kpis" class="manager-kpis">
-      <div class="manager-kpi"><span>روزهای کاری</span><strong>—</strong></div><div class="manager-kpi"><span>ورودی سیلو</span><strong>—</strong></div>
-      <div class="manager-kpi"><span>تولید</span><strong>—</strong></div><div class="manager-kpi"><span>گازوئیل</span><strong>—</strong></div>
+  <section class="manager-hero">
+    <div class="manager-toolbar">
+      <label><span>دوره گزارش</span><select id="manager-month" aria-label="انتخاب ماه گزارش"></select></label>
+      <button id="manager-refresh" type="button"><span>⟳</span> به‌روزرسانی</button>
     </div>
+    <div class="manager-hero-caption"><span>گزارش عملکرد معدن</span><b id="manager-updated">در انتظار دریافت اطلاعات</b></div>
   </section>
-  <section class="manager-section">
-    <h2>تراز ورودی معدن و تولید</h2>
+  <section class="manager-kpis" id="manager-kpis">
+    <article class="manager-kpi kpi-work"><span class="kpi-icon">▦</span><span class="kpi-label">روزهای کاری</span><strong>—</strong><small>از روزهای ثبت‌شده</small><div class="kpi-progress"><i></i></div></article>
+    <article class="manager-kpi kpi-incoming"><span class="kpi-icon">🚚</span><span class="kpi-label">ورودی سیلو</span><strong>—</strong><small>تن</small></article>
+    <article class="manager-kpi kpi-production"><span class="kpi-icon">▥</span><span class="kpi-label">تولید سنگ‌شکن</span><strong>—</strong><small>تن</small></article>
+    <article class="manager-kpi kpi-diesel"><span class="kpi-icon">⛽</span><span class="kpi-label">گازوئیل مصرفی</span><strong>—</strong><small>لیتر / واحد ثبت‌شده</small></article>
+    <article class="manager-kpi kpi-water"><span class="kpi-icon">💧</span><span class="kpi-label">آب مصرفی</span><strong>—</strong><small>مترمکعب / تانکر ثبت‌شده</small></article>
+    <article class="manager-kpi kpi-drilling"><span class="kpi-icon">🚜</span><span class="kpi-label">متراژ حفاری</span><strong>—</strong><small>متر</small></article>
+  </section>
+  <section class="manager-panel manager-chart-panel">
+    <div class="manager-panel-head"><h2>مقایسه ورودی و تولید</h2><span class="manager-live-dot">● اطلاعات ثبت‌شده</span></div>
     <div class="manager-balance">
-      <div><span>ورودی به سیلو</span><strong id="manager-incoming">—</strong></div>
-      <div><span>تولید ثبت‌شده</span><strong id="manager-production">—</strong></div>
-      <div><span>اختلاف</span><strong id="manager-difference">—</strong></div>
+      <div><small>ورودی به سیلو</small><strong id="manager-incoming">—</strong><em>تن</em></div>
+      <div><small>تولید ثبت‌شده</small><strong id="manager-production">—</strong><em>تن</em></div>
+      <div><small>اختلاف</small><strong id="manager-difference">—</strong><em>تن</em></div>
     </div>
-    <div class="manager-chart-wrap"><canvas id="manager-chart" height="180"></canvas></div>
-    <p class="manager-note">مقایسه بر اساس اطلاعات ثبت‌شده در دوره انتخابی؛ اختلاف به‌تنهایی معادل موجودی واقعی دپو نیست.</p>
+    <div class="manager-chart-legend"><span><i class="legend-in"></i> ورودی سیلو</span><span><i class="legend-out"></i> تولید</span></div>
+    <div class="manager-chart-wrap"><canvas id="manager-chart" height="190"></canvas></div>
+    <p class="manager-note">مقایسه بر اساس داده‌های روزانه ثبت‌شده در ماه انتخابی</p>
   </section>
-  <section class="manager-section">
-    <h2>مصرف و عملیات</h2>
-    <div id="manager-operations" class="manager-operations"></div>
+  <section class="manager-panel">
+    <div class="manager-panel-head"><h2>سایر اطلاعات و عملیات</h2><span class="manager-gold-icon">▥</span></div>
+    <div id="manager-operations" class="manager-operations">
+      <div class="manager-operation"><span>دپوی باطله</span><b>—</b></div><div class="manager-operation"><span>روزهای بدون بار</span><b>—</b></div>
+      <div class="manager-operation"><span>روزهای تعطیل</span><b>—</b></div><div class="manager-operation"><span>مصرف برق</span><b>—</b></div>
+      <div class="manager-operation"><span>دپوی مصالح</span><b>—</b></div><div class="manager-operation"><span>آزمایش و آتشباری</span><b>—</b></div>
+    </div>
   </section>
-  <section class="manager-section">
-    <h2>وضعیت روزهای معدن</h2>
-    <div id="manager-days" class="manager-days"></div>
+  <section class="manager-panel">
+    <div class="manager-panel-head"><h2>وضعیت روزهای معدن</h2><a href="#manager-days">مشاهده فهرست</a></div>
+    <div id="manager-days" class="manager-days"><p>در حال دریافت اطلاعات...</p></div>
   </section>
-  <section class="manager-section">
-    <h2>موارد نیازمند توجه</h2>
-    <div id="manager-alerts" class="manager-alerts"><p>در حال بررسی اطلاعات...</p></div>
+  <section class="manager-panel manager-alert-panel" id="manager-alert-section">
+    <div class="manager-panel-head"><h2>هشدارها و نکات مهم</h2><span class="manager-alert-symbol">!</span></div>
+    <div id="manager-alerts"><p>در حال بررسی اطلاعات...</p></div>
   </section>
   <details class="manager-admin">
-    <summary>تنظیمات و مدیریت کاربران</summary>
+    <summary>⚙ تنظیمات و مدیریت کاربران</summary>
     <div class="manager-admin-body">
       <h3>وزن‌های مبنا</h3>
       <form action="/settings" method="post" class="manager-admin-form">
@@ -65,7 +74,13 @@
     </div>
   </details>
 </main>
-<footer class="manager-footer"><span class="manager-led"></span> اتصال به سرور معدن <span id="manager-clock"></span></footer>
+<nav class="manager-bottom-nav" aria-label="منوی مدیر">
+  <form method="post" action="/logout"><button type="submit"><span>⇥</span>خروج</button></form>
+  <a href="#manager-chart"><span>▥</span>نمودارها</a>
+  <a href="#" class="active"><span>⌂</span>داشبورد</a>
+  <a href="#manager-days"><span>▤</span>گزارش‌ها</a>
+  <a href="#manager-admin"><span>⚙</span>تنظیمات</a>
+</nav>
 <script>window.MINE_PERMISSIONS={{ permissions|tojson }};</script>
 <script src="/static/manager-dashboard.js"></script>
 </body></html>
