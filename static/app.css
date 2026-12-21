@@ -283,3 +283,15 @@ body{min-width:1180px;background:#c0c0c0}
 .metric-label{grid-column:2;grid-row:1;max-width:none!important;font-size:21px!important;white-space:nowrap}
 .metric strong{grid-column:2;grid-row:2;font-size:34px}
 @media(max-width:900px){.metric{grid-template-columns:96px minmax(0,1fr)}.metric-icon svg{width:90px;height:74px}.metric-label{font-size:19px!important}.metric strong{font-size:30px}}
+
+
+/* Dashboard reference fidelity: large raised Windows-98 metric tiles */
+#dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px 0 18px}
+#dashboard .metric{height:144px;min-height:144px;padding:10px 12px;background:linear-gradient(145deg,#e5e5e8 0%,#c9c9d0 100%);border:6px outset #f7f7f7;box-shadow:2px 3px 3px #444,inset 1px 1px #fff;display:grid;grid-template-columns:116px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:3px;align-items:center;justify-items:center}
+#dashboard .metric-icon{grid-column:1;grid-row:1/3;width:112px;height:112px;display:flex;align-items:center;justify-content:center}
+#dashboard .metric-icon img{display:block;width:108px;height:100px;object-fit:contain;image-rendering:auto;filter:drop-shadow(1px 2px 1px #555)}
+#dashboard .metric-label{grid-column:2;grid-row:1;font-size:23px!important;font-weight:900;max-width:none!important;white-space:nowrap;color:#111}
+#dashboard .metric strong{grid-column:2;grid-row:2;font-size:36px;font-weight:900;color:#000080;white-space:nowrap}
+#dashboard{background-color:#c0c0c0;background-image:url('/static/mine-dashboard-background.jpg');background-repeat:no-repeat;background-position:left 95px;background-size:460px 460px}
+#dashboard .section-head,#dashboard h2,#dashboard .table-wrap{position:relative}
+@media(max-width:900px){#dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr))}#dashboard .metric{grid-template-columns:100px minmax(0,1fr)}#dashboard .metric-icon{width:96px}#dashboard .metric-icon img{width:94px;height:90px}#dashboard .metric-label{font-size:20px!important}#dashboard .metric strong{font-size:30px}}
