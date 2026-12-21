@@ -8,7 +8,7 @@ from fastapi.templating import Jinja2Templates
 import jdatetime
 
 FROZEN=bool(getattr(sys,'frozen',False))
-NO_LOGIN=FROZEN
+NO_LOGIN=False
 BASE=Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
 RESOURCE_BASE=Path(getattr(sys,'_MEIPASS',BASE))
 DATA=BASE/'data'; DATA.mkdir(exist_ok=True)
