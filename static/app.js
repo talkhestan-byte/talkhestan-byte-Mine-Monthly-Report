@@ -88,3 +88,27 @@ async function refreshServerClock(){
  catch(e){el.textContent='ساعت سرور در دسترس نیست';}
 }
 refreshServerClock();setInterval(refreshServerClock,1000);
+
+/* Manager permission editor */
+const permissionLabels={
+'dashboard.view':'مشاهده داشبورد','analytics.view':'مشاهده گزارش و تحلیل',
+'daily.view':'مشاهده اطلاعات روزانه','daily.create':'ثبت اطلاعات روزانه','daily.edit':'ویرایش اطلاعات روزانه',
+'delivery.view':'مشاهده سوخت و آب','delivery.create':'ثبت سوخت و آب',
+'drilling.view':'مشاهده حفاری','drilling.create':'ثبت حفاری',
+'events.view':'مشاهده آزمایش و آتشباری','events.create':'ثبت آزمایش و آتشباری',
+'cadastral.view':'مشاهده کاداستر و دپو','cadastral.create':'ثبت کاداستر و دپو'};
+async function loadUserPermissions(){
+ const host=$('#users-list');if(!host)return;
+ const r=await fetch('/api/users');if(!r.ok)return;
+ const users=await r.json();
+ host.innerHTML='<h2>مدیریت دسترسی کاربران</h2>'+users.filter(u=>u.role!=='manager').map(u=>'<div class="permission-user"><h3>'+u.username+'</h3><div class="permission-grid">'+Object.entries(permissionLabels).map(([k,label])=>'<label><input type="checkbox" data-perm="'+k+'" '+(u.permissions?.[k]?'checked':'')+'> '+label+'</label>').join('')+'</div><button class="raised primary" data-save-permissions="'+u.id+'">ذخیره دسترسی‌ها</button><span class="permission-status" id="permission-status-'+u.id+'"></span></div>').join('');
+ host.querySelectorAll('[data-save-permissions]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const uid=btn.dataset.savePermissions,wrap=btn.closest('.permission-user'),data={};
+  wrap.querySelectorAll('[data-perm]').forEach(x=>data[x.dataset.perm]=x.checked);
+  btn.disabled=true;
+  try{const response=await fetch('/users/'+uid+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.detail||'خطا');$('#permission-status-'+uid).textContent='ذخیره شد';}
+  catch(e){$('#permission-status-'+uid).textContent=e.message;}
+  finally{btn.disabled=false;}
+ }));
+}
+loadUserPermissions();
