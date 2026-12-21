@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>داشبورد مدیر معدن</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/manager-dashboard.css">
+</head>
+<body class="manager-view">
+<header class="manager-top">
+  <div><small>شرکت تعاونی و معدنی زرین ماسه</small><h1>داشبورد مدیر معدن</h1></div>
+  <div class="manager-user">مدیر: {{ user.username }}</div>
+  <form method="post" action="/logout"><button class="manager-logout">خروج</button></form>
+</header>
+<main class="manager-main">
+  <section class="manager-toolbar">
+    <label>دوره گزارش <input id="manager-month" inputmode="numeric" value="{{ this_month }}" placeholder="۱۴۰۵-۰۱"></label>
+    <button id="manager-refresh" type="button">به‌روزرسانی</button>
+    <span id="manager-updated">در انتظار دریافت اطلاعات</span>
+  </section>
+  <section class="manager-section">
+    <div class="manager-section-title"><h2>نمای کلی عملکرد</h2><span id="manager-status" class="manager-status">در حال اتصال</span></div>
+    <div id="manager-kpis" class="manager-kpis">
+      <div class="manager-kpi"><span>روزهای کاری</span><strong>—</strong></div><div class="manager-kpi"><span>ورودی سیلو</span><strong>—</strong></div>
+      <div class="manager-kpi"><span>تولید</span><strong>—</strong></div><div class="manager-kpi"><span>گازوئیل</span><strong>—</strong></div>
+    </div>
+  </section>
+  <section class="manager-section">
+    <h2>تراز ورودی معدن و تولید</h2>
+    <div class="manager-balance">
+      <div><span>ورودی به سیلو</span><strong id="manager-incoming">—</strong></div>
+      <div><span>تولید ثبت‌شده</span><strong id="manager-production">—</strong></div>
+      <div><span>اختلاف</span><strong id="manager-difference">—</strong></div>
+    </div>
+    <div class="manager-chart-wrap"><canvas id="manager-chart" height="180"></canvas></div>
+    <p class="manager-note">مقایسه بر اساس اطلاعات ثبت‌شده در دوره انتخابی؛ اختلاف به‌تنهایی معادل موجودی واقعی دپو نیست.</p>
+  </section>
+  <section class="manager-section">
+    <h2>مصرف و عملیات</h2>
+    <div id="manager-operations" class="manager-operations"></div>
+  </section>
+  <section class="manager-section">
+    <h2>وضعیت روزهای معدن</h2>
+    <div id="manager-days" class="manager-days"></div>
+  </section>
+  <section class="manager-section">
+    <h2>موارد نیازمند توجه</h2>
+    <div id="manager-alerts" class="manager-alerts"><p>در حال بررسی اطلاعات...</p></div>
+  </section>
+  <details class="manager-admin">
+    <summary>تنظیمات و مدیریت کاربران</summary>
+    <div class="manager-admin-body">
+      <h3>وزن‌های مبنا</h3>
+      <form action="/settings" method="post" class="manager-admin-form">
+        <label>وزن پیش‌فرض کامیون (تن)<input name="truck_weight" id="manager-truck" type="number" step="0.001" min="0"></label>
+        <label>وزن پیش‌فرض پاکت (تن)<input name="bucket_weight" id="manager-bucket" type="number" step="0.001" min="0"></label>
+        <button type="submit">ذخیره تنظیمات</button>
+      </form>
+      <h3>ایجاد کاربر</h3>
+      <form action="/users" method="post" class="manager-admin-form">
+        <label>نام کاربری<input name="username" required></label><label>رمز عبور<input name="password" type="password" minlength="6" required></label>
+        <label>نقش<select name="role"><option value="operator">اپراتور باسکول</option><option value="manager">مدیر</option></select></label><button type="submit">ایجاد کاربر</button>
+      </form>
+      <div id="manager-users"></div>
+    </div>
+  </details>
+</main>
+<footer class="manager-footer"><span class="manager-led"></span> اتصال به سرور معدن <span id="manager-clock"></span></footer>
+<script>window.MINE_PERMISSIONS={{ permissions|tojson }};</script>
+<script src="/static/manager-dashboard.js"></script>
+</body></html>
