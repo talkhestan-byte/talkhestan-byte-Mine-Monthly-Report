@@ -124,7 +124,7 @@ def login(req:Request,username:str=Form(...),password:str=Form(...)):
 def logout(req:Request):
  sid=req.cookies.get('mine_session'); SESSIONS.pop(sid,None); out=RedirectResponse('/login',303); out.delete_cookie('mine_session'); return out
 @app.post('/daily')
-def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=Form('work'),reason:str=Form(''),truck_count:float=Form(0),truck_weight:float=Form(0),bucket_count:float=Form(0),bucket_weight:float=Form(0),production:float=Form(0),electricity:float=Form(0),insured_workers:int=Form(0),meal_count_per_person:float=Form(0),meal_type:str=Form(''),notes:str=Form('')):
+def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=Form('work'),reason:str=Form(''),truck_count:float=Form(0),truck_weight:float=Form(0),bucket_count:float=Form(0),bucket_weight:float=Form(0),production:float=Form(0),insured_workers:int=Form(0),meal_count_per_person:float=Form(0),meal_type:str=Form(''),notes:str=Form('')):
  new_day=jdate(day)
  current_j=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
  c=conn()
@@ -138,9 +138,9 @@ def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=
     raise HTTPException(404,'گزارش موردنظر پیدا نشد')
    if c.execute('SELECT id FROM daily WHERE day=? AND day<>?',(new_day,source_day)).fetchone():
     raise HTTPException(409,'برای تاریخ انتخاب‌شده گزارش دیگری وجود دارد')
-   if min(truck_count,bucket_count,truck_weight,bucket_weight,production,electricity,insured_workers,meal_count_per_person)<0:
+   if min(truck_count,bucket_count,truck_weight,bucket_weight,production,insured_workers,meal_count_per_person)<0:
     raise HTTPException(400,'مقادیر منفی مجاز نیست')
-   c.execute('''UPDATE daily SET day=?,kind=?,reason=?,truck_count=?,truck_weight=?,bucket_count=?,bucket_weight=?,production=?,electricity=?,insured_workers=?,meal_count_per_person=?,meal_type=?,notes=? WHERE day=?''',(new_day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,meal_count_per_person,meal_type,notes,source_day))
+   c.execute('''UPDATE daily SET day=?,kind=?,reason=?,truck_count=?,truck_weight=?,bucket_count=?,bucket_weight=?,production=?,insured_workers=?,meal_count_per_person=?,meal_type=?,notes=? WHERE day=?''',(new_day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,insured_workers,meal_count_per_person,meal_type,notes,source_day))
   else:
    existing=c.execute('SELECT id FROM daily WHERE day=?',(new_day,)).fetchone()
    if existing:
@@ -148,9 +148,9 @@ def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=
     if new_day[:7]!=current_j: raise HTTPException(403,'ویرایش گزارش فقط در ماه جاری مجاز است')
     raise HTTPException(400,'برای ویرایش گزارش، ابتدا از جدول ریز روزانه دکمه ویرایش را بزنید')
    require_access(req,'daily.create')
-   if min(truck_count,bucket_count,truck_weight,bucket_weight,production,electricity,insured_workers,meal_count_per_person)<0:
+   if min(truck_count,bucket_count,truck_weight,bucket_weight,production,insured_workers,meal_count_per_person)<0:
     raise HTTPException(400,'مقادیر منفی مجاز نیست')
-   c.execute('''INSERT INTO daily(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,meal_count_per_person,meal_type,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''',(new_day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,meal_count_per_person,meal_type,notes))
+   c.execute('''INSERT INTO daily(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,insured_workers,meal_count_per_person,meal_type,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''',(new_day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,meal_count_per_person,meal_type,notes))
   c.commit()
  except:
   c.rollback()
@@ -307,7 +307,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   points=[]; cur=start.togregorian(); last=nxt.togregorian()-timedelta(days=1)
   while cur<=last:
    k=cur.isoformat(); d=dm.get(k); l=lm.get(k,{})
-   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':monthly_electricity.get(f'{jy}-{jm:02d}')})
+   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':None})
    cur+=timedelta(days=1)
   return {'mode':mode,'period':month,'points':points}
  try: year=int(normalize_digits(year)); start=jdatetime.date(year,1,1); end=jdatetime.date(year+1,1,1)
