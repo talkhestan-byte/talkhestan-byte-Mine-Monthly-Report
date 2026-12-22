@@ -326,19 +326,19 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
  ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<? ORDER BY day',(sg,eg))
  buckets={}
  for i in range(1,13):
-  key=f'{year}-{i:02d}'; buckets[key]={'label':f'{i:02d}','production':0.0,'incoming':0.0,'diesel':0.0,'water':0.0,'electricity':0.0,'has_daily':False,'has_diesel':False,'has_water':False}
+  key=f'{year}-{i:02d}'; buckets[key]={'label':f'{i:02d}','production':0.0,'incoming':0.0,'diesel':0.0,'water':0.0,'electricity':0.0,'has_daily':False,'has_electricity':False,'has_diesel':False,'has_water':False}
  for d in ds:
   jd=jdatetime.date.fromgregorian(date=date.fromisoformat(d['day'])); b=buckets[f'{jd.year}-{jd.month:02d}']
   b['has_daily']=True;b['production']+=d['production'];b['incoming']+=d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight']
  for e in electricity_rows:
-  b=buckets[e['month']]; b['electricity']=e['kwh']; b['has_daily']=True
+  b=buckets[e['month']]; b['electricity']=e['kwh']; b['has_electricity']=True
  for x in ls:
   jd=jdatetime.date.fromgregorian(date=date.fromisoformat(x['day'])); b=buckets[f'{jd.year}-{jd.month:02d}']
   if x['kind']=='diesel':b['diesel']+=x['quantity'];b['has_diesel']=True
   if x['kind']=='water':b['water']+=x['quantity'];b['has_water']=True
  points=[]
  for b in buckets.values():
-  points.append({'label':b['label'],'production':round(b['production'],3) if b['has_daily'] else None,'incoming':round(b['incoming'],3) if b['has_daily'] else None,'electricity':round(b['electricity'],3) if b['has_daily'] else None,'diesel':round(b['diesel'],3) if b['has_diesel'] else None,'water':round(b['water'],3) if b['has_water'] else None})
+  points.append({'label':b['label'],'production':round(b['production'],3) if b['has_daily'] else None,'incoming':round(b['incoming'],3) if b['has_daily'] else None,'electricity':round(b['electricity'],3) if b['has_electricity'] else None,'diesel':round(b['diesel'],3) if b['has_diesel'] else None,'water':round(b['water'],3) if b['has_water'] else None})
  return {'mode':mode,'period':str(year),'points':points}
 
 if __name__ == '__main__':
