@@ -18,7 +18,21 @@ function renderCadastral(rows){
 const cadastralForm=$('#cadastral-form'),cadastralCancel=$('#cadastral-cancel');
 $('#cadastral-list')?.addEventListener('click',e=>{const b=e.target.closest('[data-edit-cad-month]');if(!b)return;const rows=(window.__cadastralRows||[]).filter(x=>x.month===b.dataset.editCadMonth);cadastralForm.elements.month.value=b.dataset.editCadMonth;cadastralForm.elements.material_tonnage.value=rows.filter(x=>x.kind==='material').reduce((a,x)=>a+Number(x.tonnage||0),0);cadastralForm.elements.waste_tonnage.value=rows.filter(x=>x.kind==='waste').reduce((a,x)=>a+Number(x.tonnage||0),0);$('#cadastral-save').textContent='ذخیره ویرایش';cadastralCancel.hidden=false;cadastralForm.scrollIntoView({behavior:'smooth',block:'start'});});
 cadastralCancel?.addEventListener('click',()=>{cadastralForm.reset();cadastralForm.elements.material_tonnage.value='';cadastralForm.elements.waste_tonnage.value='';$('#cadastral-save').textContent='ثبت آمار';cadastralCancel.hidden=true;});
-function table(a,keys){if(!a.length)return '<p>هنوز اطلاعاتی ثبت نشده است.</p>';return '<div class="table-wrap"><table><thead><tr>'+keys.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+a.map(x=>'<tr>'+keys.map(k=>'<td>'+String(x[k]??'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}const dailyForm=$('#daily-form');const dailyCancel=$('#daily-cancel-edit');
+function table(a,keys){if(!a.length)return '<p>هنوز اطلاعاتی ثبت نشده است.</p>';return '<div class="table-wrap"><table><thead><tr>'+keys.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+a.map(x=>'<tr>'+keys.map(k=>'<td>'+String(x[k]??'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}const drillingForm=document.querySelector('#drilling form');
+drillingForm?.addEventListener('input',e=>{
+ if(!e.target.matches('[name^="hole_count_"],[name^="hole_depth_"]'))return;
+ const groups=[1,2,3,4].map(i=>({count:Number(drillingForm.elements['hole_count_'+i].value||0),depth:Number(drillingForm.elements['hole_depth_'+i].value||0)}));
+ drillingForm.elements.holes.value=groups.filter(g=>g.count>0&&g.depth>0).map(g=>g.count+' گمانه × '+g.depth+' متر').join('؛ ');
+ drillingForm.elements.meters.value=groups.reduce((s,g)=>s+g.count*g.depth,0).toFixed(2);
+});
+drillingForm?.addEventListener('submit',e=>{
+ const groups=[1,2,3,4].map(i=>({count:Number(drillingForm.elements['hole_count_'+i].value||0),depth:Number(drillingForm.elements['hole_depth_'+i].value||0)}));
+ if(groups.some(g=>g.count>0&&g.depth<=0)){e.preventDefault();alert('برای هر گروهی که تعداد گمانه وارد می‌کنید، عمق گمانه را هم وارد کنید.');return;}
+ if(!groups.some(g=>g.count>0)){e.preventDefault();alert('تعداد و عمق حداقل یک گروه گمانه را وارد کنید.');return;}
+ drillingForm.elements.holes.value=groups.filter(g=>g.count>0).map(g=>g.count+' گمانه × '+g.depth+' متر').join('؛ ');
+ drillingForm.elements.meters.value=groups.reduce((s,g)=>s+g.count*g.depth,0).toFixed(2);
+});
+const dailyForm=$('#daily-form');const dailyCancel=$('#daily-cancel-edit');
 const dailyCreateModal=$('#daily-create-modal');
 function closeDailyCreateModal(){if(dailyCreateModal)dailyCreateModal.hidden=true;}
 $('#open-daily-modal')?.addEventListener('click',()=>{if(dailyCreateModal){dailyCreateModal.hidden=false;dailyCreateModal.querySelector('input[name="day"]')?.focus();}});
