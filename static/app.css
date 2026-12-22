@@ -356,13 +356,7 @@ body{min-width:1180px;background:#c0c0c0}
  object-fit:contain!important;
 }
 #dashboard.panel{
- zoom:1;
- width:auto;
- height:auto;
- min-height:0;
- max-height:none;
- overflow:visible;
- margin:0;
+ zoom:.5;
 }
 #dashboard .table-wrap{overflow-x:auto;max-width:100%}
 #dashboard #daily-table{width:100%;min-width:0;table-layout:fixed}
