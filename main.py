@@ -254,8 +254,12 @@ def monthly_report(req:Request,month:str=''):
 @app.get('/api/day/{day}/edit')
 def get_day_for_edit(req:Request,day:str):
  require_access(req,'daily.edit')
- try: date.fromisoformat(day)
+ try:
+  gregorian_day=date.fromisoformat(day)
+  day_month=jdatetime.date.fromgregorian(date=gregorian_day).strftime('%Y-%m')
  except Exception: raise HTTPException(400,'تاریخ نامعتبر است')
+ current_month=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
+ if day_month!=current_month: raise HTTPException(403,'ویرایش اطلاعات روزانه فقط برای ماه جاری مجاز است')
  c=conn()
  try:
   daily_row=c.execute('SELECT * FROM daily WHERE day=?',(day,)).fetchone()
@@ -269,8 +273,12 @@ def get_day_for_edit(req:Request,day:str):
 @app.post('/api/day/{day}/edit')
 async def save_day_edit(req:Request,day:str):
  require_access(req,'daily.edit')
- try: date.fromisoformat(day)
+ try:
+  gregorian_day=date.fromisoformat(day)
+  day_month=jdatetime.date.fromgregorian(date=gregorian_day).strftime('%Y-%m')
  except Exception: raise HTTPException(400,'تاریخ نامعتبر است')
+ current_month=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
+ if day_month!=current_month: raise HTTPException(403,'ویرایش اطلاعات روزانه فقط برای ماه جاری مجاز است')
  payload=await req.json()
  daily_data=payload.get('daily') or {}
  c=conn()
