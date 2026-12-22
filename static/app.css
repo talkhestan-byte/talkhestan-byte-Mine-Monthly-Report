@@ -355,9 +355,7 @@ body{min-width:1180px;background:#c0c0c0}
  flex:0 0 34px!important;
  object-fit:contain!important;
 }
-#dashboard.panel{
- zoom:.5;
-}
+/* Dashboard shares the single page-wide scale. */
 #dashboard .table-wrap{overflow-x:auto;max-width:100%}
 #dashboard #daily-table{width:100%;min-width:0;table-layout:fixed}
 @media(min-width:761px){
@@ -368,14 +366,11 @@ body{min-width:1180px;background:#c0c0c0}
 }
 
 
-/* Operator/weighbridge dashboard: uniform 50% visual scale.
-   Scale the complete operator interface as one unit so icons, controls,
-   spacing, tables and panels retain their relative positions. The separate
-   manager mobile dashboard (body.manager-view) is intentionally excluded. */
+/* Operator dashboard: scale all interface elements as one unit. */
 @supports (zoom: 0.5) {
   body:has(> .desktop-head):not(.manager-view) {
     zoom: 0.5;
-    width: 200%;
-    min-height: 200vh;
+    width: 100%;
+    min-height: 0;
   }
 }
