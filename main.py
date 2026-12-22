@@ -40,7 +40,7 @@ def init():
  CREATE TABLE IF NOT EXISTS drilling(id INTEGER PRIMARY KEY,day TEXT NOT NULL,holes TEXT NOT NULL,meters REAL NOT NULL DEFAULT 0,workers INTEGER NOT NULL DEFAULT 0,part_time REAL NOT NULL DEFAULT 0,leave_count INTEGER NOT NULL DEFAULT 0,kind TEXT NOT NULL DEFAULT 'work',reason TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,day TEXT NOT NULL,kind TEXT NOT NULL,description TEXT DEFAULT '',sample_no TEXT DEFAULT '');
  ''')
- for k,v in [('truck_weight','20'),('bucket_weight','2'),('mine_name','گزارش ماهیانه معدن')]: c.execute('INSERT OR IGNORE INTO settings VALUES(?,?)',(k,v))
+ for k,v in [('truck_weight','20'),('bucket_weight','2'),('mine_name','گزارش ماهیانه معدن'),('show_reports','1'),('show_analytics','1')]: c.execute('INSERT OR IGNORE INTO settings VALUES(?,?)',(k,v))
  if not c.execute('SELECT 1 FROM users').fetchone():
   user='admin'; password=secrets.token_urlsafe(10); c.execute('INSERT INTO users(username,password,role) VALUES(?,?,?)',(user,pw_hash(password),'manager')); print(f'\nحساب مدیر اولیه: {user}\nرمز موقت: {password}\nپس از ورود رمز را تغییر دهید.\n')
  cols={x['name'] for x in c.execute('PRAGMA table_info(daily)').fetchall()}
@@ -163,8 +163,8 @@ def drilling(req:Request,day:str=Form(...),holes:str=Form(...),meters:float=Form
 def event(req:Request,day:str=Form(...),kind:str=Form(...),description:str=Form(''),sample_no:str=Form('')):
  require_access(req,'events.create'); c=conn();c.execute('INSERT INTO events(day,kind,description,sample_no) VALUES(?,?,?,?)',(jdate(day),kind,description,sample_no));c.commit();c.close();return RedirectResponse('/',303)
 @app.post('/settings')
-def settings(req:Request,truck_weight:float=Form(...),bucket_weight:float=Form(...)):
- require(req,True); c=conn();c.executemany('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',[('truck_weight',str(truck_weight)),('bucket_weight',str(bucket_weight))]);c.commit();c.close();return RedirectResponse('/',303)
+def settings(req:Request,truck_weight:float=Form(...),bucket_weight:float=Form(...),show_reports:str=Form('off'),show_analytics:str=Form('off')):
+ require(req,True); c=conn();c.executemany('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',[('truck_weight',str(truck_weight)),('bucket_weight',str(bucket_weight)),('show_reports','1' if show_reports=='on' else '0'),('show_analytics','1' if show_analytics=='on' else '0')]);c.commit();c.close();return RedirectResponse('/',303)
 @app.post('/users')
 def add_user(req:Request,username:str=Form(...),password:str=Form(...),role:str=Form('operator')):
  require(req,True)
