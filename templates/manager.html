@@ -73,7 +73,34 @@
         <label>نام کاربری<input name="username" required></label><label>رمز عبور<input name="password" type="password" minlength="6" required></label>
         <label>نقش<select name="role"><option value="operator">اپراتور باسکول</option><option value="manager">مدیر</option></select></label><button type="submit">ایجاد کاربر</button>
       </form>
-      <p class="hint">تنظیمات دسترسی جزئی کاربران حذف شده است.</p>
+      <h3>ویرایش کاربران و تغییر رمز عبور</h3>
+      <div id="manager-user-editor" class="manager-admin-form"><p class="hint">در حال دریافت کاربران...</p></div>
+      <p class="hint">برای حفظ رمز فعلی، کادر رمز جدید را خالی بگذار. تغییرات فقط روی حساب انتخاب‌شده اعمال می‌شود.</p>
+      <script>
+      (function(){
+        const host=document.getElementById('manager-user-editor');
+        if(!host)return;
+        const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        async function loadUsers(){
+          try{
+            const r=await fetch('/api/users',{cache:'no-store'}),users=await r.json();
+            if(!r.ok)throw new Error(users.detail||'دریافت کاربران ناموفق بود');
+            const operators=users.filter(u=>u.role==='operator');
+            if(!operators.length){host.innerHTML='<p class="hint">کاربر اپراتوری ثبت نشده است.</p>';return;}
+            host.innerHTML=operators.map(u=>'<form class="manager-user-edit" data-uid="'+u.id+'" style="border:1px solid #9a7b39;border-radius:12px;padding:12px;margin:10px 0"><b>حساب اپراتور</b><label>نام کاربری<input name="username" required value="'+esc(u.username)+'"></label><label>رمز عبور جدید<input name="password" type="password" minlength="6" placeholder="برای حفظ رمز فعلی خالی بگذار"></label><label><input name="active" type="checkbox" '+(u.active?'checked':'')+'> حساب فعال باشد</label><button type="submit">ذخیره تغییرات</button><span class="user-edit-status" role="status"></span></form>').join('');
+            host.querySelectorAll('form').forEach(f=>f.addEventListener('submit',async e=>{
+              e.preventDefault();const btn=f.querySelector('button'),status=f.querySelector('.user-edit-status');
+              btn.disabled=true;status.textContent='در حال ذخیره...';
+              const data={username:f.elements.username.value.trim(),password:f.elements.password.value,active:f.elements.active.checked};
+              try{const response=await fetch('/api/users/'+f.dataset.uid+'/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.detail||'ذخیره ناموفق بود');f.elements.password.value='';status.textContent='ذخیره شد';}
+              catch(err){status.textContent=err.message;}
+              finally{btn.disabled=false;}
+            }));
+          }catch(err){host.textContent=err.message;}
+        }
+        loadUsers();
+      })();
+      </script>
     </div>
   </details>
 </main>
