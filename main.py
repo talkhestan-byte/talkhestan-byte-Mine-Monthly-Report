@@ -116,12 +116,40 @@ def login(req:Request,username:str=Form(...),password:str=Form(...)):
 def logout(req:Request):
  sid=req.cookies.get('mine_session'); SESSIONS.pop(sid,None); out=RedirectResponse('/login',303); out.delete_cookie('mine_session'); return out
 @app.post('/daily')
-def save_daily(req:Request,day:str=Form(...),kind:str=Form('work'),reason:str=Form(''),truck_count:float=Form(0),truck_weight:float=Form(0),bucket_count:float=Form(0),bucket_weight:float=Form(0),production:float=Form(0),electricity:float=Form(0),insured_workers:int=Form(0),meal_count_per_person:float=Form(0),meal_type:str=Form(''),notes:str=Form('')):
- old_day=jdate(day)
- old=rows('SELECT id FROM daily WHERE day=?',(old_day,))
- require_access(req,'daily.edit' if old else 'daily.create'); day=old_day
- if min(truck_count,bucket_count,truck_weight,bucket_weight,production,electricity,insured_workers,meal_count_per_person)<0:raise HTTPException(400,'مقادیر منفی مجاز نیست')
- c=conn(); c.execute('''INSERT INTO daily(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,meal_count_per_person,meal_type,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(day) DO UPDATE SET kind=excluded.kind,reason=excluded.reason,truck_count=excluded.truck_count,truck_weight=excluded.truck_weight,bucket_count=excluded.bucket_count,bucket_weight=excluded.bucket_weight,production=excluded.production,electricity=excluded.electricity,insured_workers=excluded.insured_workers,meal_count_per_person=excluded.meal_count_per_person,meal_type=excluded.meal_type,notes=excluded.notes''',(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,meal_count_per_person,meal_type,notes)); c.commit();c.close();return RedirectResponse('/',303)
+def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=Form('work'),reason:str=Form(''),truck_count:float=Form(0),truck_weight:float=Form(0),bucket_count:float=Form(0),bucket_weight:float=Form(0),production:float=Form(0),electricity:float=Form(0),insured_workers:int=Form(0),meal_count_per_person:float=Form(0),meal_type:str=Form(''),notes:str=Form('')):
+ new_day=jdate(day)
+ current_j=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
+ c=conn()
+ try:
+  if original_day:
+   require_access(req,'daily.edit')
+   source_day=jdate(original_day)
+   if source_day[:7]!=current_j or new_day[:7]!=current_j:
+    raise HTTPException(403,'ویرایش گزارش فقط در ماه جاری مجاز است')
+   if not c.execute('SELECT id FROM daily WHERE day=?',(source_day,)).fetchone():
+    raise HTTPException(404,'گزارش موردنظر پیدا نشد')
+   if c.execute('SELECT id FROM daily WHERE day=? AND day<>?',(new_day,source_day)).fetchone():
+    raise HTTPException(409,'برای تاریخ انتخاب‌شده گزارش دیگری وجود دارد')
+   if min(truck_count,bucket_count,truck_weight,bucket_weight,production,electricity,insured_workers,meal_count_per_person)<0:
+    raise HTTPException(400,'مقادیر منفی مجاز نیست')
+   c.execute('''UPDATE daily SET day=?,kind=?,reason=?,truck_count=?,truck_weight=?,bucket_count=?,bucket_weight=?,production=?,electricity=?,insured_workers=?,meal_count_per_person=?,meal_type=?,notes=? WHERE day=?''',(new_day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,meal_count_per_person,meal_type,notes,source_day))
+  else:
+   existing=c.execute('SELECT id FROM daily WHERE day=?',(new_day,)).fetchone()
+   if existing:
+    require_access(req,'daily.edit')
+    if new_day[:7]!=current_j: raise HTTPException(403,'ویرایش گزارش فقط در ماه جاری مجاز است')
+    raise HTTPException(400,'برای ویرایش گزارش، ابتدا از جدول ریز روزانه دکمه ویرایش را بزنید')
+   require_access(req,'daily.create')
+   if min(truck_count,bucket_count,truck_weight,bucket_weight,production,electricity,insured_workers,meal_count_per_person)<0:
+    raise HTTPException(400,'مقادیر منفی مجاز نیست')
+   c.execute('''INSERT INTO daily(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,meal_count_per_person,meal_type,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''',(new_day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,meal_count_per_person,meal_type,notes))
+  c.commit()
+ except:
+  c.rollback()
+  raise
+ finally:
+  c.close()
+ return RedirectResponse('/',303)
 @app.post('/delivery')
 def delivery(req:Request,day:str=Form(...),kind:str=Form(...),quantity:float=Form(...),unit:str=Form('تن'),note:str=Form('')):
  require_access(req,'delivery.create'); c=conn();c.execute('INSERT INTO deliveries(day,kind,quantity,unit,note) VALUES(?,?,?,?,?)',(jdate(day),kind,quantity,unit,note));c.commit();c.close();return RedirectResponse('/',303)
