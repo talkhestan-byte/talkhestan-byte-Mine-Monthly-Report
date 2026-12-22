@@ -507,3 +507,20 @@ body{min-width:1180px;background:#c0c0c0}
  .daily-create-dialog .form-grid .wide{grid-column:1}
  .daily-open-btn{width:100%}
 }
+
+#dashboard .metric-label{justify-self:center;text-align:center;width:100%;max-width:100%!important;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:0 3px;box-sizing:border-box}
+#dashboard .metric{column-gap:5px}
+.day-edit-overlay{padding:8px;overflow-y:auto}
+.day-edit-dialog{margin:6px auto;padding:10px;max-height:calc(100vh - 16px);overflow-y:auto}
+.day-edit-modal-head{margin-bottom:7px;padding:6px 9px}
+.day-edit-modal-head h2{line-height:1.25}
+.day-edit-dialog .form-grid{gap:7px;padding:8px}
+.day-edit-dialog .form-grid label{gap:3px;line-height:1.25}
+.day-edit-dialog .form-grid input,.day-edit-dialog .form-grid select{min-height:32px;padding:4px 6px}
+.day-edit-dialog .form-grid button{min-height:38px}
+.day-edit-record{margin:7px 0}
+.day-edit-record .form-grid{gap:6px;padding:7px}
+.drilling-groups{display:flex;flex-direction:column;gap:7px}
+.drilling-group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.drilling-group-grid label{display:flex;flex-direction:column;gap:3px}
+@media(max-width:760px){.drilling-group-grid{grid-template-columns:1fr 1fr}.day-edit-dialog{max-height:calc(100vh - 10px);padding:7px}.day-edit-dialog .form-grid{gap:6px;padding:7px}}
