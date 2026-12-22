@@ -204,3 +204,8 @@ applyOperatorPermissions();
   try{await openEditor(b.dataset.editDay);}catch(err){alert(err.message);}
  },true);
 })();
+
+
+const logoutForm=document.getElementById('logout-form');
+logoutForm?.addEventListener('submit',()=>{try{window.close();}catch(_e){}});
+
