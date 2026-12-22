@@ -188,13 +188,20 @@ def cadastral(req:Request,month:str=Form(...),kind:str=Form(...),tonnage:float=F
 
 @app.post('/electricity')
 def save_monthly_electricity(req:Request,month:str=Form(...),kwh:float=Form(...),note:str=Form('')):
- require_access(req,'cadastral.create')
  month=normalize_digits(month)
  try:
   jy,jm=map(int,month.split('-')); jdatetime.date(jy,jm,1)
  except Exception: raise HTTPException(400,'ماه شمسی نامعتبر است')
  if kwh<0: raise HTTPException(400,'مصرف برق منفی مجاز نیست')
- c=conn()
+ now=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date())
+ current=now.strftime('%Y-%m')
+ previous=(jdatetime.date(now.year-1,12,1) if now.month==1 else jdatetime.date(now.year,now.month-1,1)).strftime('%Y-%m')
+ c=conn(); existing=c.execute('SELECT month FROM monthly_electricity WHERE month=?',(month,)).fetchone()
+ if existing:
+  require_access(req,'cadastral.edit')
+  if month not in (current,previous):
+   c.close(); raise HTTPException(403,'ویرایش مصرف برق فقط برای ماه جاری و ماه قبل مجاز است')
+ else: require_access(req,'cadastral.create')
  c.execute('INSERT INTO monthly_electricity(month,kwh,note) VALUES(?,?,?) ON CONFLICT(month) DO UPDATE SET kwh=excluded.kwh,note=excluded.note',(month,kwh,note))
  c.commit(); c.close(); return RedirectResponse('/',303)
 @app.post('/drilling')
