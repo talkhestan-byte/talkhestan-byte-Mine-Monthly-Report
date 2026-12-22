@@ -366,11 +366,19 @@ body{min-width:1180px;background:#c0c0c0}
 }
 
 
-/* Operator dashboard: scale all interface elements as one unit. */
-@supports (zoom: 0.5) {
+/* Operator dashboard: a half-size fixed desktop window centered in the browser.
+   Keep the original 1180px desktop canvas, scale the whole page once, and leave
+   the surrounding browser area empty. Manager/mobile pages are not targeted. */
+@media (min-width: 761px) {
+  html:has(body > .desktop-head) {
+    overflow-x: hidden;
+    background: #c0c0c0;
+  }
   body:has(> .desktop-head):not(.manager-view) {
+    width: 1180px;
+    min-width: 1180px;
+    margin-left: calc(100vw - 590px);
     zoom: 0.5;
-    width: 100%;
     min-height: 0;
   }
 }
