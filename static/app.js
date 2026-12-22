@@ -161,7 +161,7 @@ applyOperatorPermissions();
   let modal=document.getElementById('unified-day-editor');
   if(!modal){modal=document.createElement('div');modal.id='unified-day-editor';modal.className='day-edit-overlay';document.body.appendChild(modal);}
   const jalali=(d.daily.day||day);modal.innerHTML='<div class="day-edit-dialog"><div class="section-head"><h2>ویرایش یکپارچه روز '+esc(jalali)+'</h2><button type="button" class="raised" data-close-day-edit>بستن</button></div><form id="unified-day-form"><h3>ثبت روزانه</h3><div class="form-grid">'+dailyFields.map(f=>field(f[0],f[1],f[2],d.daily[f[0]],f[3])).join('')+'</div>'+renderRows('deliveries',d.deliveries)+renderRows('drilling',d.drilling)+renderRows('events',d.events)+'<div class="daily-form-actions"><button class="raised primary" type="submit">ذخیره همه تغییرات روز</button><button class="raised" type="button" data-close-day-edit>انصراف</button></div><p class="hint">اطلاعات کاداستر و برق ماهانه در این ویرایش روزانه تغییر نمی‌کند.</p></form></div>';
-  modal.hidden=false;
+  modal.hidden=false;modal.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.62);overflow:auto;padding:18px;';const dialog=modal.querySelector('.day-edit-dialog');dialog.style.cssText='max-width:1100px;margin:20px auto;background:#fff;color:#222;border-radius:14px;padding:20px;box-shadow:0 10px 40px #0005;';
   modal.querySelectorAll('[data-close-day-edit]').forEach(b=>b.addEventListener('click',()=>modal.remove()));
   modal.querySelector('#unified-day-form').addEventListener('submit',async e=>{
    e.preventDefault();const btn=e.submitter;btn.disabled=true;
@@ -173,7 +173,7 @@ applyOperatorPermissions();
   });
  }
  document.querySelector('#daily-table tbody')?.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-edit-day]');if(!b)return;
+  const b=e.target.closest('[data-edit-day]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
   if(window.MINE_PERMISSIONS?.['daily.edit']===false){alert('مجوز ویرایش اطلاعات روزانه ندارید.');return;}
   try{await openEditor(b.dataset.editDay);}catch(err){alert(err.message);}
  });
