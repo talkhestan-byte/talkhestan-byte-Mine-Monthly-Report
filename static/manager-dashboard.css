@@ -127,3 +127,7 @@ html,body.manager-view{width:100%;min-width:0!important;overflow-x:hidden;backgr
 
 .manager-brandmark{display:flex!important;width:150px;height:auto;flex:0 0 150px;overflow:hidden;background:transparent!important;border:0!important;border-radius:0!important;filter:drop-shadow(0 0 7px rgba(255,205,70,.65))!important}
 .manager-brandmark img{display:block!important;width:100%;height:auto;object-fit:contain;image-rendering:auto}
+
+/* Ensure uploaded transparent mountain asset is visible in the preview header. */
+.manager-brandmark{display:flex!important;visibility:visible!important;opacity:1!important;width:150px!important;min-width:150px!important;height:auto!important;min-height:30px!important;overflow:visible!important;background:transparent!important}
+.manager-brandmark img{display:block!important;visibility:visible!important;opacity:1!important;width:150px!important;height:auto!important;max-height:70px!important;object-fit:contain!important}
