@@ -43,7 +43,7 @@ def init():
  ''')
  for k,v in [('truck_weight','20'),('bucket_weight','2'),('mine_name','گزارش ماهیانه معدن'),('show_reports','1'),('show_analytics','1')]: c.execute('INSERT OR IGNORE INTO settings VALUES(?,?)',(k,v))
  if not c.execute('SELECT 1 FROM users').fetchone():
-  user='admin'; password=secrets.token_urlsafe(10); c.execute('INSERT INTO users(username,password,role) VALUES(?,?,?)',(user,pw_hash(password),'manager')); (DATA/'initial_admin_credentials.txt').write_text(f'نام کاربری مدیر: {user}\\nرمز موقت: {password}\\nپس از ورود، رمز را تغییر دهید و این فایل را حذف کنید.\\n',encoding='utf-8')
+  user='admin'; password='1234'; c.execute('INSERT INTO users(username,password,role) VALUES(?,?,?)',(user,pw_hash(password),'manager')); (DATA/'initial_admin_credentials.txt').write_text(f'نام کاربری مدیر: {user}\\nرمز موقت: {password}\\nپس از ورود، رمز را تغییر دهید و این فایل را حذف کنید.\\n',encoding='utf-8')
  cols={x['name'] for x in c.execute('PRAGMA table_info(daily)').fetchall()}
  if 'meal_count_per_person' not in cols: c.execute("ALTER TABLE daily ADD COLUMN meal_count_per_person REAL NOT NULL DEFAULT 0")
  if 'meal_type' not in cols: c.execute("ALTER TABLE daily ADD COLUMN meal_type TEXT NOT NULL DEFAULT ''")
