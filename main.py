@@ -224,6 +224,7 @@ def monthly_report(req:Request,month:str=''):
  except Exception: raise HTTPException(400,'ماه شمسی نامعتبر است')
  sg=first.togregorian().isoformat(); eg=nxt.togregorian().isoformat()
  daily_rows=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(sg,eg))
+ electricity_row=rows('SELECT kwh FROM monthly_electricity WHERE month=?',(month,))
  delivery_rows=rows('SELECT * FROM deliveries WHERE day>=? AND day<? ORDER BY day',(sg,eg))
  deliveries={}
  for x in delivery_rows:
@@ -232,8 +233,8 @@ def monthly_report(req:Request,month:str=''):
  report=[]
  for x in daily_rows:
   day=x['day']; inc=x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight']; dl=deliveries.get(day,{})
-  report.append(dict(x,display_day=jshow(day),incoming=inc,diesel=dl.get('diesel',0),water=dl.get('water',0)))
- totals={'trucks':sum(x['truck_count'] for x in report),'truck_tons':sum(x['truck_count']*x['truck_weight'] for x in report),'buckets':sum(x['bucket_count'] for x in report),'loader_tons':sum(x['bucket_count']*x['bucket_weight'] for x in report),'incoming':sum(x['incoming'] for x in report),'production':sum(x['production'] for x in report),'electricity':sum(x['electricity'] for x in report),'diesel':sum(x['diesel'] for x in report),'water':sum(x['water'] for x in report),'insured':sum(x['insured_workers'] for x in report),'worked':sum(1 for x in report if x['kind']=='work'),'holidays':sum(1 for x in report if x['kind']=='holiday'),'meal':sum(x['meal_count_per_person'] for x in report),'meal_days':sum(1 for x in report if x['meal_count_per_person']>0)}
+  report.append(dict(x,display_day=jshow(day),incoming=inc,electricity=0,diesel=dl.get('diesel',0),water=dl.get('water',0)))
+ totals={'trucks':sum(x['truck_count'] for x in report),'truck_tons':sum(x['truck_count']*x['truck_weight'] for x in report),'buckets':sum(x['bucket_count'] for x in report),'loader_tons':sum(x['bucket_count']*x['bucket_weight'] for x in report),'incoming':sum(x['incoming'] for x in report),'production':sum(x['production'] for x in report),'electricity':electricity_row[0]['kwh'] if electricity_row else 0,'diesel':sum(x['diesel'] for x in report),'water':sum(x['water'] for x in report),'insured':sum(x['insured_workers'] for x in report),'worked':sum(1 for x in report if x['kind']=='work'),'holidays':sum(1 for x in report if x['kind']=='holiday'),'meal':sum(x['meal_count_per_person'] for x in report),'meal_days':sum(1 for x in report if x['meal_count_per_person']>0)}
  drill=rows("SELECT * FROM drilling WHERE day>=? AND day<? AND kind='work'",(sg,eg))
  totals['drilling_meters']=sum(x['meters'] for x in drill)
  totals['drilling_days']=len(drill)
@@ -276,7 +277,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   sg=jdate(start_date); eg=jdate(end_date)
   if eg<sg: raise HTTPException(400,'تاریخ پایان نباید قبل از تاریخ شروع باشد')
   if (date.fromisoformat(eg)-date.fromisoformat(sg)).days>730: raise HTTPException(400,'بازه انتخابی حداکثر دو سال است')
-  ds=rows('SELECT * FROM daily WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
+  ds=rows('SELECT * FROM daily WHERE day>=? AND day<=? ORDER BY day',(sg,eg)); electricity_by_day={}
   ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<=? ORDER BY day',(sg,eg))
   dm={x['day']:x for x in ds}; lm={}
   for x in ls:
@@ -285,7 +286,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   points=[]; cur=date.fromisoformat(sg); last=date.fromisoformat(eg)
   while cur<=last:
    k=cur.isoformat(); d=dm.get(k); l=lm.get(k,{})
-   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(d['electricity'],3) if d else None})
+   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':None})
    cur+=timedelta(days=1)
   return {'mode':mode,'period':start_date+' تا '+end_date,'points':points}
  if mode=='daily':
@@ -297,7 +298,7 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
    nxt=jdatetime.date(jy+1,1,1) if jm==12 else jdatetime.date(jy,jm+1,1)
   except Exception: raise HTTPException(400,'ماه شمسی نامعتبر است')
   start_g=start.togregorian().isoformat(); end_g=nxt.togregorian().isoformat()
-  ds=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(start_g,end_g))
+  ds=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(start_g,end_g)); monthly_electricity={x['month']:x['kwh'] for x in rows('SELECT month,kwh FROM monthly_electricity WHERE month>=? AND month<?',(f'{jy}-{jm:02d}',f'{jy}-{jm+1:02d}' if jm<12 else f'{jy+1}-01'))}
   ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<? ORDER BY day',(start_g,end_g))
   dm={x['day']:x for x in ds}; lm={}
   for x in ls:
@@ -306,20 +307,22 @@ def analytics(req:Request,mode:str='daily',month:str='',year:int=1405,start_date
   points=[]; cur=start.togregorian(); last=nxt.togregorian()-timedelta(days=1)
   while cur<=last:
    k=cur.isoformat(); d=dm.get(k); l=lm.get(k,{})
-   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':round(d['electricity'],3) if d else None})
+   points.append({'label':jshow(k),'production':round(d['production'],3) if d else None,'incoming':round(d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'],3) if d else None,'diesel':round(l['diesel'],3) if l.get('diesel') is not None else None,'water':round(l['water'],3) if l.get('water') is not None else None,'electricity':monthly_electricity.get(f'{jy}-{jm:02d}')})
    cur+=timedelta(days=1)
   return {'mode':mode,'period':month,'points':points}
  try: year=int(normalize_digits(year)); start=jdatetime.date(year,1,1); end=jdatetime.date(year+1,1,1)
  except Exception: raise HTTPException(400,'سال شمسی نامعتبر است')
  sg=start.togregorian().isoformat(); eg=end.togregorian().isoformat()
- ds=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(sg,eg))
+ ds=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(sg,eg)); electricity_rows=rows('SELECT month,kwh FROM monthly_electricity WHERE month>=? AND month<?',(f'{year}-01',f'{year+1}-01'))
  ls=rows('SELECT day,kind,quantity FROM deliveries WHERE day>=? AND day<? ORDER BY day',(sg,eg))
  buckets={}
  for i in range(1,13):
   key=f'{year}-{i:02d}'; buckets[key]={'label':f'{i:02d}','production':0.0,'incoming':0.0,'diesel':0.0,'water':0.0,'electricity':0.0,'has_daily':False,'has_diesel':False,'has_water':False}
  for d in ds:
   jd=jdatetime.date.fromgregorian(date=date.fromisoformat(d['day'])); b=buckets[f'{jd.year}-{jd.month:02d}']
-  b['has_daily']=True;b['production']+=d['production'];b['incoming']+=d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight'];b['electricity']+=d['electricity']
+  b['has_daily']=True;b['production']+=d['production'];b['incoming']+=d['truck_count']*d['truck_weight']+d['bucket_count']*d['bucket_weight']
+ for e in electricity_rows:
+  b=buckets[e['month']]; b['electricity']=e['kwh']; b['has_daily']=True
  for x in ls:
   jd=jdatetime.date.fromgregorian(date=date.fromisoformat(x['day'])); b=buckets[f'{jd.year}-{jd.month:02d}']
   if x['kind']=='diesel':b['diesel']+=x['quantity'];b['has_diesel']=True
