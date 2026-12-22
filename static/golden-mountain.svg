@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150" role="img" aria-label="کوهستان طلایی">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#fff1a3"/><stop offset=".28" stop-color="#f5cf52"/><stop offset=".62" stop-color="#bd861c"/><stop offset="1" stop-color="#5d3908"/></linearGradient>
+ <linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9cf"/><stop offset="1" stop-color="#d49a25"/></linearGradient>
+</defs>
+<path d="M8 143 145 48 205 82 310 4 398 75 444 46 592 143Z" fill="url(#gold)" stroke="#4b310d" stroke-width="4"/>
+<path d="m145 48 22 22-24-4-27 20 29-39 60 35-25 0Z" fill="url(#light)"/>
+<path d="m310 4 38 39-36-14-27 24 25-49 88 71-39-8Z" fill="#fff0b0"/>
+<path d="m444 46 21 23-24-8-29 19 32-34 80 58-47-13Z" fill="url(#light)"/>
+<path d="M8 143 145 89 205 112 310 48 398 108 444 83 592 143" fill="none" stroke="#f7d86a" stroke-width="5" opacity=".9"/>
+<path d="M25 143 145 111 205 128 310 69 398 126 444 104 575 143" fill="none" stroke="#81520f" stroke-width="4" opacity=".8"/>
+</svg>
