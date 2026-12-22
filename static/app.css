@@ -482,3 +482,7 @@ body{min-width:1180px;background:#c0c0c0}
 #print-monthly-report { text-decoration: none !important; }
 .daily-edit-btn { padding: 5px 10px; min-width: 62px; font-weight: 700; }
 .daily-form-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+
+/* Manager-controlled operator buttons stay visible but appear inactive when disabled. */
+.operator-disabled{opacity:.38!important;filter:grayscale(1)!important;cursor:not-allowed!important;box-shadow:none!important;}
+.operator-disabled:hover{filter:grayscale(1)!important;}
