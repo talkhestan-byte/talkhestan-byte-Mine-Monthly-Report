@@ -121,12 +121,8 @@ html,body.manager-view{width:100%;min-width:0!important;overflow-x:hidden;backgr
 .manager-admin{scroll-margin-top:12px}
 
 
-/* Targeted image-only corrections: remove the gold mountain mark and avoid enlarging the low-resolution fallback. */
-.manager-brandmark{display:none!important}
-.manager-top{gap:8px}
-.manager-hero{
-  background-image:linear-gradient(180deg,rgba(5,6,7,.12),rgba(5,6,7,.08) 55%,rgba(5,6,7,.18)),url('/static/manager-quarry-bg.jpg')!important;
-  background-size:cover!important;
-  background-position:center 52%!important;
-  image-rendering:auto;
-}
+
+/* Header must show the original three gold peaks, not the quarry background photo. */
+.manager-brandmark{display:flex!important;width:104px;height:54px;flex:0 0 104px;overflow:visible;background:transparent!important;border:0!important;filter:none!important}
+.manager-brandmark img{display:none!important}
+.manager-brandmark svg{display:block!important;width:100%;height:100%}
