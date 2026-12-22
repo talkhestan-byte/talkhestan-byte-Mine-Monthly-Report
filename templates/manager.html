@@ -59,11 +59,11 @@
   <details class="manager-admin" id="manager-admin">
     <summary>⚙ تنظیمات و مدیریت کاربران</summary>
     <div class="manager-admin-body">
-      <h3>نمایش دکمه‌ها در داشبورد باسکول</h3>
-      <label><input type="checkbox" name="show_reports" id="manager-show-reports"> نمایش دکمه گزارش‌ها</label>
-      <label><input type="checkbox" name="show_analytics" id="manager-show-analytics"> نمایش دکمه تحلیل آماری</label>
-      <h3>وزن‌های مبنا</h3>
+      <h3>تنظیمات نمایش داشبورد باسکول</h3>
       <form action="/settings" method="post" class="manager-admin-form">
+        <label><input type="checkbox" name="show_reports" id="manager-show-reports"> نمایش دکمه گزارش‌ها</label>
+        <label><input type="checkbox" name="show_analytics" id="manager-show-analytics"> نمایش دکمه تحلیل آماری</label>
+        <h3>وزن‌های مبنا</h3>
         <label>وزن پیش‌فرض کامیون (تن)<input name="truck_weight" id="manager-truck" type="number" step="0.001" min="0"></label>
         <label>وزن پیش‌فرض پاکت (تن)<input name="bucket_weight" id="manager-bucket" type="number" step="0.001" min="0"></label>
         <button type="submit">ذخیره تنظیمات</button>
