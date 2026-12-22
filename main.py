@@ -164,27 +164,35 @@ def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=
 def delivery(req:Request,day:str=Form(...),kind:str=Form(...),quantity:float=Form(...),unit:str=Form('تن'),note:str=Form('')):
  require_access(req,'delivery.create'); c=conn();c.execute('INSERT INTO deliveries(day,kind,quantity,unit,note) VALUES(?,?,?,?,?)',(jdate(day),kind,quantity,unit,note));c.commit();c.close();return RedirectResponse('/',303)
 @app.post('/cadastral')
-def cadastral(req:Request,month:str=Form(...),kind:str=Form(...),tonnage:float=Form(...),note:str=Form(''),record_id:int=Form(0)):
+def cadastral(req:Request,month:str=Form(...),material_tonnage:float=Form(0),waste_tonnage:float=Form(0)):
  month=normalize_digits(month)
  try:
   jy,jm=map(int,month.split('-')); jdatetime.date(jy,jm,1)
  except Exception: raise HTTPException(400,'ماه شمسی نامعتبر است')
- if tonnage<0: raise HTTPException(400,'تناژ منفی مجاز نیست')
+ if min(material_tonnage,waste_tonnage)<0: raise HTTPException(400,'تناژ منفی مجاز نیست')
  now=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date())
  current=now.strftime('%Y-%m')
  previous=(jdatetime.date(now.year-1,12,1) if now.month==1 else jdatetime.date(now.year,now.month-1,1)).strftime('%Y-%m')
  c=conn()
- if record_id:
-  require_access(req,'cadastral.edit')
-  old=c.execute('SELECT month FROM cadastral WHERE id=?',(record_id,)).fetchone()
-  if not old: c.close(); raise HTTPException(404,'رکورد کاداستر پیدا نشد')
-  if old['month'] not in (current,previous) or month not in (current,previous):
-   c.close(); raise HTTPException(403,'ویرایش فقط برای ماه جاری و ماه قبل مجاز است')
-  c.execute('UPDATE cadastral SET month=?,kind=?,tonnage=?,note=? WHERE id=?',(month,kind,tonnage,note,record_id))
- else:
-  require_access(req,'cadastral.create')
-  c.execute('INSERT INTO cadastral(month,kind,tonnage,note) VALUES(?,?,?,?)',(month,kind,tonnage,note))
- c.commit(); c.close(); return RedirectResponse('/',303)
+ try:
+  existing=c.execute('SELECT id FROM cadastral WHERE month=?',(month,)).fetchall()
+  if existing:
+   require_access(req,'cadastral.edit')
+   if month not in (current,previous): raise HTTPException(403,'ویرایش فقط برای ماه جاری و ماه قبل مجاز است')
+  else: require_access(req,'cadastral.create')
+  for kind,value in (('material',material_tonnage),('waste',waste_tonnage)):
+   found=c.execute('SELECT id FROM cadastral WHERE month=? AND kind=? ORDER BY id',(month,kind)).fetchall()
+   if found:
+    c.execute('UPDATE cadastral SET tonnage=? WHERE id=?',(value,found[0]['id']))
+    for duplicate in found[1:]: c.execute('UPDATE cadastral SET tonnage=0 WHERE id=?',(duplicate['id'],))
+   else:
+    c.execute('INSERT INTO cadastral(month,kind,tonnage,note) VALUES(?,?,?,?)',(month,kind,value,''))
+  c.commit()
+ except:
+  c.rollback()
+  raise
+ finally: c.close()
+ return RedirectResponse('/',303)
 
 @app.post('/electricity')
 def save_monthly_electricity(req:Request,month:str=Form(...),kwh:float=Form(...),note:str=Form('')):
@@ -330,7 +338,7 @@ def summary(req:Request,month:str=''):
  d=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(start,end)); deliveries=rows('SELECT * FROM deliveries WHERE day>=? AND day<? ORDER BY day',(start,end)); drill=rows('SELECT * FROM drilling WHERE day>=? AND day<? ORDER BY day',(start,end)); ev=rows('SELECT * FROM events WHERE day>=? AND day<? ORDER BY day',(start,end)); cad=rows('SELECT * FROM cadastral WHERE month=? ORDER BY id DESC',(month,)); electricity=rows('SELECT * FROM monthly_electricity WHERE month=?',(month,))
  incoming=sum(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'] for x in d if x['kind']=='work'); production=sum(x['production'] for x in d); worked=sum(1 for x in d if x['kind']=='work');
  current_month=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date()).strftime('%Y-%m')
- return {'month':month,'current_month':current_month,'days':len(d),'worked_days':worked,'holidays':sum(1 for x in d if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'stock_difference':round(incoming-production,3),'electricity':round(electricity[0]['kwh'],3) if electricity else 0,'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tankers':sum(x['quantity'] for x in deliveries if x['kind']=='water'),'drilling_meters':round(sum(x['meters'] for x in drill if x['kind']=='work'),2),'drilling_days':sum(1 for x in drill if x['kind']=='work'),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'events':len(ev),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in d] if has_permission(who(req),'daily.view') else [],'deliveries':[dict(x,display_day=jshow(x['day'])) for x in deliveries] if has_permission(who(req),'delivery.view') else [],'drilling':[dict(x,display_day=jshow(x['day'])) for x in drill] if has_permission(who(req),'drilling.view') else [],'events_list':[dict(x,display_day=jshow(x['day'])) for x in ev] if has_permission(who(req),'events.view') else [],'cadastral':[dict(x) for x in cad] if has_permission(who(req),'cadastral.view') else [],'electricity_record':dict(electricity[0]) if electricity and has_permission(who(req),'cadastral.view') else None}
+ return {'month':month,'current_month':current_month,'days':len(d),'worked_days':worked,'holidays':sum(1 for x in d if x['kind']=='holiday'),'incoming_tons':round(incoming,3),'production_tons':round(production,3),'stock_difference':round(incoming-production,3),'electricity':round(electricity[0]['kwh'],3) if electricity else 0,'diesel_tons':round(sum(x['quantity'] for x in deliveries if x['kind']=='diesel'),3),'water_tankers':sum(x['quantity'] for x in deliveries if x['kind']=='water'),'drilling_meters':round(sum(x['meters'] for x in drill if x['kind']=='work'),2),'drilling_days':sum(1 for x in drill if x['kind']=='work'),'cadastral_waste':sum(x['tonnage'] for x in cad if x['kind']=='waste'),'cadastral_material':sum(x['tonnage'] for x in cad if x['kind']=='material'),'cadastral_mineral_total':round(sum(x['tonnage'] for x in cad if x['kind'] in ('material','waste')),3),'events':len(ev),'daily':[dict(x,display_day=jshow(x['day']),incoming=round(x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight'],3)) for x in d] if has_permission(who(req),'daily.view') else [],'deliveries':[dict(x,display_day=jshow(x['day'])) for x in deliveries] if has_permission(who(req),'delivery.view') else [],'drilling':[dict(x,display_day=jshow(x['day'])) for x in drill] if has_permission(who(req),'drilling.view') else [],'events_list':[dict(x,display_day=jshow(x['day'])) for x in ev] if has_permission(who(req),'events.view') else [],'cadastral':[dict(x) for x in cad] if has_permission(who(req),'cadastral.view') else [],'electricity_record':dict(electricity[0]) if electricity and has_permission(who(req),'cadastral.view') else None}
 @app.get('/api/clock')
 def server_clock(req:Request):
  require(req)
