@@ -30,6 +30,14 @@ jobs:
       - name: Check Python source
         run: python -m compileall -q main.py
 
+      - name: Verify both dashboards are present
+        shell: pwsh
+        run: |
+          if (!(Test-Path templates/index.html)) { throw 'Operator/weighbridge dashboard is missing: templates/index.html' }
+          if (!(Test-Path templates/manager.html)) { throw 'Manager mobile dashboard is missing: templates/manager.html' }
+          if (!(Test-Path static/app.css)) { throw 'Shared dashboard stylesheet is missing: static/app.css' }
+          if (!(Test-Path static/manager-dashboard.css)) { throw 'Manager dashboard stylesheet is missing: static/manager-dashboard.css' }
+
       - name: Build standalone executable
         shell: pwsh
         run: |
