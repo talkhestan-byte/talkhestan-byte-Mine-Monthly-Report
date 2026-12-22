@@ -383,7 +383,7 @@ body{min-width:1180px;background:#c0c0c0}
     min-height: 0;
     margin: 0;
     zoom: 1;
-    transform: translateX(-50%) scale(.6);
+    transform: translateX(-50%) scale(.72);
     transform-origin: top center;
   }
 
@@ -438,22 +438,42 @@ body{min-width:1180px;background:#c0c0c0}
   #print-monthly-report { display: inline-flex; align-items: center; justify-content: center; }
 }
 
-/* Golden mountain emblem inside the black company plaque. */
+/* Persian company plaque with a clean, correctly rendered label. */
 .sidebar:after {
-  content: "تعاونی و معدنی\\A زرین ماسه همدان";
-  display: block;
-  min-height: 126px;
-  padding: 11px 4px 54px;
+  content: "تعاونی و معدنی زرین ماسه";
+  display: flex;
+  min-height: 132px;
+  padding: 10px 5px 56px;
+  box-sizing: border-box;
+  align-items: flex-start;
+  justify-content: center;
   background-color: #171717;
   background-image: url("/static/golden-mountain.svg");
   background-repeat: no-repeat;
   background-position: center bottom 5px;
-  background-size: 96% 50px;
+  background-size: 96% 52px;
   border: 3px ridge #777;
   color: #f4c84a;
-  font-size: 18px;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 20px;
   font-weight: 900;
-  line-height: 1.45;
+  line-height: 1.55;
   text-align: center;
-  white-space: pre-line;
+  direction: rtl;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Larger, bolder data-entry controls for the operator interface. */
+@media (min-width: 761px) {
+  body:has(> .desktop-head):not(.manager-view) input,
+  body:has(> .desktop-head):not(.manager-view) select,
+  body:has(> .desktop-head):not(.manager-view) textarea {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  body:has(> .desktop-head):not(.manager-view) label {
+    font-size: 17px;
+    font-weight: 700;
+  }
 }
