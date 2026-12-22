@@ -150,7 +150,7 @@ def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=
    require_access(req,'daily.create')
    if min(truck_count,bucket_count,truck_weight,bucket_weight,production,insured_workers,meal_count_per_person)<0:
     raise HTTPException(400,'مقادیر منفی مجاز نیست')
-   c.execute('''INSERT INTO daily(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,insured_workers,meal_count_per_person,meal_type,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''',(new_day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,meal_count_per_person,meal_type,notes))
+   c.execute('''INSERT INTO daily(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,insured_workers,meal_count_per_person,meal_type,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)''',(new_day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,insured_workers,meal_count_per_person,meal_type,notes))
   c.commit()
  except:
   c.rollback()
