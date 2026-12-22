@@ -250,6 +250,69 @@ def monthly_report(req:Request,month:str=''):
  totals['stock_difference']=totals['incoming']-totals['production']
  return templates.TemplateResponse('monthly_report.html',{'request':req,'month':month,'rows':report,'totals':totals,'user':u,'generated':jdatetime.datetime.now().strftime('%Y/%m/%d %H:%M')})
 
+
+@app.get('/api/day/{day}/edit')
+def get_day_for_edit(req:Request,day:str):
+ require_access(req,'daily.edit')
+ try: date.fromisoformat(day)
+ except Exception: raise HTTPException(400,'تاریخ نامعتبر است')
+ c=conn()
+ try:
+  daily_row=c.execute('SELECT * FROM daily WHERE day=?',(day,)).fetchone()
+  if not daily_row: raise HTTPException(404,'گزارش روز پیدا نشد')
+  return {'daily':dict(daily_row),
+   'deliveries':[dict(x) for x in c.execute('SELECT * FROM deliveries WHERE day=? ORDER BY id',(day,)).fetchall()],
+   'drilling':[dict(x) for x in c.execute('SELECT * FROM drilling WHERE day=? ORDER BY id',(day,)).fetchall()],
+   'events':[dict(x) for x in c.execute('SELECT * FROM events WHERE day=? ORDER BY id',(day,)).fetchall()]}
+ finally: c.close()
+
+@app.post('/api/day/{day}/edit')
+async def save_day_edit(req:Request,day:str):
+ require_access(req,'daily.edit')
+ try: date.fromisoformat(day)
+ except Exception: raise HTTPException(400,'تاریخ نامعتبر است')
+ payload=await req.json()
+ daily_data=payload.get('daily') or {}
+ c=conn()
+ try:
+  c.execute('BEGIN IMMEDIATE')
+  old=c.execute('SELECT id FROM daily WHERE day=?',(day,)).fetchone()
+  if not old: raise HTTPException(404,'گزارش روز پیدا نشد')
+  fields=('kind','reason','truck_count','truck_weight','bucket_count','bucket_weight','production','insured_workers','meal_count_per_person','meal_type','notes')
+  vals=[daily_data.get(k) for k in fields]
+  if any(v is None for v in vals[2:8]): raise HTTPException(400,'فیلدهای عددی گزارش روز کامل نیستند')
+  try:
+   numeric=[float(daily_data.get(k,0) or 0) for k in ('truck_count','truck_weight','bucket_count','bucket_weight','production','insured_workers','meal_count_per_person')]
+   if any(v<0 for v in numeric): raise HTTPException(400,'مقادیر منفی مجاز نیست')
+  except (TypeError,ValueError): raise HTTPException(400,'مقادیر عددی نامعتبر است')
+  c.execute('UPDATE daily SET kind=?,reason=?,truck_count=?,truck_weight=?,bucket_count=?,bucket_weight=?,production=?,insured_workers=?,meal_count_per_person=?,meal_type=?,notes=? WHERE day=?',tuple(vals)+(day,))
+  specs=(('deliveries','deliveries',('kind','quantity','unit','note')),('drilling','drilling',('holes','meters','workers','part_time','leave_count','kind','reason')),('events','events',('kind','description','sample_no')))
+  for table,key,columns in specs:
+   items=payload.get(key,[])
+   if not isinstance(items,list): raise HTTPException(400,'ساختار اطلاعات '+key+' نامعتبر است')
+   for item in items:
+    rid=item.get('id')
+    if not isinstance(rid,int): raise HTTPException(400,'شناسه رکورد نامعتبر است')
+    owned=c.execute('SELECT id FROM '+table+' WHERE id=? AND day=?',(rid,day)).fetchone()
+    if not owned: raise HTTPException(409,'یکی از رکوردهای روز تغییر کرده یا متعلق به این تاریخ نیست')
+    if table=='deliveries':
+     q=float(item.get('quantity',0))
+     if q<0: raise HTTPException(400,'مقدار سوخت یا آب منفی مجاز نیست')
+     values=[item.get(k,'') for k in columns]
+     values[1]=q
+    elif table=='drilling':
+     values=[item.get(k,'') for k in columns]
+     if float(item.get('meters',0))<0 or int(item.get('workers',0))<0 or float(item.get('part_time',0))<0 or int(item.get('leave_count',0))<0: raise HTTPException(400,'مقادیر حفاری منفی مجاز نیست')
+    else: values=[item.get(k,'') for k in columns]
+    assignments=','.join(k+'=?' for k in columns)
+    c.execute('UPDATE '+table+' SET '+assignments+' WHERE id=? AND day=?',tuple(values)+(rid,day))
+  c.commit()
+  return {'ok':True,'message':'تمام اطلاعات این روز ذخیره شد'}
+ except:
+  c.rollback()
+  raise
+ finally: c.close()
+
 @app.get('/api/summary')
 def summary(req:Request,month:str=''):
  require_access(req,'dashboard.view')
