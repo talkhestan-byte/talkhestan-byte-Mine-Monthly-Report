@@ -33,7 +33,7 @@ def init():
  CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,username TEXT UNIQUE NOT NULL,password TEXT NOT NULL,role TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1);
  CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS user_permissions(user_id INTEGER PRIMARY KEY, permissions TEXT NOT NULL DEFAULT '{}', FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
- CREATE TABLE IF NOT EXISTS daily(id INTEGER PRIMARY KEY,day TEXT UNIQUE NOT NULL,kind TEXT NOT NULL DEFAULT 'work',reason TEXT DEFAULT '',truck_count REAL DEFAULT 0,truck_weight REAL DEFAULT 0,bucket_count REAL DEFAULT 0,bucket_weight REAL DEFAULT 0,production REAL DEFAULT 0,electricity REAL DEFAULT 0,insured_workers INTEGER DEFAULT 0,notes TEXT DEFAULT '');
+ CREATE TABLE IF NOT EXISTS daily(id INTEGER PRIMARY KEY,day TEXT UNIQUE NOT NULL,kind TEXT NOT NULL DEFAULT 'work',reason TEXT DEFAULT '',truck_count REAL DEFAULT 0,truck_weight REAL DEFAULT 0,bucket_count REAL DEFAULT 0,bucket_weight REAL DEFAULT 0,production REAL DEFAULT 0,electricity REAL DEFAULT 0,insured_workers INTEGER DEFAULT 0,meal_count_per_person REAL DEFAULT 0,meal_type TEXT DEFAULT '',notes TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY,day TEXT NOT NULL,name TEXT NOT NULL,tonnage REAL NOT NULL DEFAULT 0,FOREIGN KEY(day) REFERENCES daily(day) ON DELETE CASCADE);
  CREATE TABLE IF NOT EXISTS deliveries(id INTEGER PRIMARY KEY,day TEXT NOT NULL,kind TEXT NOT NULL,quantity REAL NOT NULL,unit TEXT NOT NULL DEFAULT 'تن',note TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS cadastral(id INTEGER PRIMARY KEY,month TEXT NOT NULL,kind TEXT NOT NULL,tonnage REAL NOT NULL,note TEXT DEFAULT '');
@@ -43,6 +43,9 @@ def init():
  for k,v in [('truck_weight','20'),('bucket_weight','2'),('mine_name','گزارش ماهیانه معدن')]: c.execute('INSERT OR IGNORE INTO settings VALUES(?,?)',(k,v))
  if not c.execute('SELECT 1 FROM users').fetchone():
   user='admin'; password=secrets.token_urlsafe(10); c.execute('INSERT INTO users(username,password,role) VALUES(?,?,?)',(user,pw_hash(password),'manager')); print(f'\nحساب مدیر اولیه: {user}\nرمز موقت: {password}\nپس از ورود رمز را تغییر دهید.\n')
+ cols={x['name'] for x in c.execute('PRAGMA table_info(daily)').fetchall()}
+ if 'meal_count_per_person' not in cols: c.execute("ALTER TABLE daily ADD COLUMN meal_count_per_person REAL NOT NULL DEFAULT 0")
+ if 'meal_type' not in cols: c.execute("ALTER TABLE daily ADD COLUMN meal_type TEXT NOT NULL DEFAULT ''")
  c.commit(); c.close()
 init()
 
@@ -113,12 +116,12 @@ def login(req:Request,username:str=Form(...),password:str=Form(...)):
 def logout(req:Request):
  sid=req.cookies.get('mine_session'); SESSIONS.pop(sid,None); out=RedirectResponse('/login',303); out.delete_cookie('mine_session'); return out
 @app.post('/daily')
-def save_daily(req:Request,day:str=Form(...),kind:str=Form('work'),reason:str=Form(''),truck_count:float=Form(0),truck_weight:float=Form(0),bucket_count:float=Form(0),bucket_weight:float=Form(0),production:float=Form(0),electricity:float=Form(0),insured_workers:int=Form(0),notes:str=Form('')):
+def save_daily(req:Request,day:str=Form(...),kind:str=Form('work'),reason:str=Form(''),truck_count:float=Form(0),truck_weight:float=Form(0),bucket_count:float=Form(0),bucket_weight:float=Form(0),production:float=Form(0),electricity:float=Form(0),insured_workers:int=Form(0),meal_count_per_person:float=Form(0),meal_type:str=Form(''),notes:str=Form('')):
  old_day=jdate(day)
  old=rows('SELECT id FROM daily WHERE day=?',(old_day,))
  require_access(req,'daily.edit' if old else 'daily.create'); day=old_day
- if min(truck_count,bucket_count,truck_weight,bucket_weight,production,electricity,insured_workers)<0:raise HTTPException(400,'مقادیر منفی مجاز نیست')
- c=conn(); c.execute('''INSERT INTO daily(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(day) DO UPDATE SET kind=excluded.kind,reason=excluded.reason,truck_count=excluded.truck_count,truck_weight=excluded.truck_weight,bucket_count=excluded.bucket_count,bucket_weight=excluded.bucket_weight,production=excluded.production,electricity=excluded.electricity,insured_workers=excluded.insured_workers,notes=excluded.notes''',(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,notes)); c.commit();c.close();return RedirectResponse('/',303)
+ if min(truck_count,bucket_count,truck_weight,bucket_weight,production,electricity,insured_workers,meal_count_per_person)<0:raise HTTPException(400,'مقادیر منفی مجاز نیست')
+ c=conn(); c.execute('''INSERT INTO daily(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,meal_count_per_person,meal_type,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(day) DO UPDATE SET kind=excluded.kind,reason=excluded.reason,truck_count=excluded.truck_count,truck_weight=excluded.truck_weight,bucket_count=excluded.bucket_count,bucket_weight=excluded.bucket_weight,production=excluded.production,electricity=excluded.electricity,insured_workers=excluded.insured_workers,meal_count_per_person=excluded.meal_count_per_person,meal_type=excluded.meal_type,notes=excluded.notes''',(day,kind,reason,truck_count,truck_weight,bucket_count,bucket_weight,production,electricity,insured_workers,meal_count_per_person,meal_type,notes)); c.commit();c.close();return RedirectResponse('/',303)
 @app.post('/delivery')
 def delivery(req:Request,day:str=Form(...),kind:str=Form(...),quantity:float=Form(...),unit:str=Form('تن'),note:str=Form('')):
  require_access(req,'delivery.create'); c=conn();c.execute('INSERT INTO deliveries(day,kind,quantity,unit,note) VALUES(?,?,?,?,?)',(jdate(day),kind,quantity,unit,note));c.commit();c.close();return RedirectResponse('/',303)
