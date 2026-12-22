@@ -47,9 +47,13 @@ def init():
  cols={x['name'] for x in c.execute('PRAGMA table_info(daily)').fetchall()}
  if 'meal_count_per_person' not in cols: c.execute("ALTER TABLE daily ADD COLUMN meal_count_per_person REAL NOT NULL DEFAULT 0")
  if 'meal_type' not in cols: c.execute("ALTER TABLE daily ADD COLUMN meal_type TEXT NOT NULL DEFAULT ''")
- for old in c.execute("SELECT day,electricity FROM daily WHERE electricity>0").fetchall():
-  jalali=jdatetime.date.fromgregorian(date=date.fromisoformat(old['day'])).strftime('%Y-%m')
-  c.execute('INSERT INTO monthly_electricity(month,kwh) VALUES(?,?) ON CONFLICT(month) DO UPDATE SET kwh=kwh+excluded.kwh',(jalali,old['electricity']))
+ if not c.execute("SELECT 1 FROM settings WHERE key='legacy_electricity_migrated'").fetchone():
+  monthly_totals={}
+  for old in c.execute("SELECT day,electricity FROM daily WHERE electricity>0").fetchall():
+   jalali=jdatetime.date.fromgregorian(date=date.fromisoformat(old['day'])).strftime('%Y-%m')
+   monthly_totals[jalali]=monthly_totals.get(jalali,0)+old['electricity']
+  for jalali,total in monthly_totals.items(): c.execute('INSERT OR IGNORE INTO monthly_electricity(month,kwh) VALUES(?,?)',(jalali,total))
+  c.execute("INSERT INTO settings(key,value) VALUES('legacy_electricity_migrated','1')")
  c.commit(); c.close()
 init()
 
