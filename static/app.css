@@ -371,7 +371,7 @@ body{min-width:1180px;background:#c0c0c0}
   html:has(body > .desktop-head) {
     position: relative;
     min-height: 100%;
-    overflow-x: hidden;
+    overflow: hidden;
     background: #c0c0c0;
   }
   body:has(> .desktop-head):not(.manager-view) {
