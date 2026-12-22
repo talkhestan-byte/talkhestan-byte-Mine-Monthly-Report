@@ -584,3 +584,14 @@ body{min-width:1180px;background:#c0c0c0}
  .layout{overflow:visible!important}
  .content{overflow:visible!important}
 }
+
+/* Keep the main application window centered while allowing page scrolling. */
+@media(min-width:761px){
+ html:has(body > .desktop-head){overflow-x:hidden!important;overflow-y:auto!important}
+ body:has(> .desktop-head):not(.manager-view){
+  position:relative!important;top:auto!important;left:auto!important;
+  width:1180px!important;min-width:1180px!important;
+  margin:0 auto!important;min-height:0!important;
+  zoom:.72!important;transform:none!important;transform-origin:top center!important;
+ }
+}
