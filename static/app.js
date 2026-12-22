@@ -138,3 +138,43 @@ function applyOperatorPermissions(){
  if(first&&!document.querySelector('.sidebar .nav.active:not([hidden])'))first.click();
 }
 applyOperatorPermissions();
+
+
+/* Unified day editor: daily + all same-day fuel/water, drilling and event rows. */
+(function(){
+ const tableFields={
+  deliveries:[['kind','نوع','select','diesel|گازوئیل,water|آب'],['quantity','مقدار','number'],['unit','واحد','text'],['note','توضیحات','text']],
+  drilling:[['holes','تعداد و عمق گمانه‌ها','text'],['meters','متراژ کل','number'],['workers','پرسنل','number'],['part_time','نفر-روز نیمه‌وقت','number'],['leave_count','مرخصی','number'],['kind','وضعیت','select','work|کاری,holiday|تعطیل,stopped|توقف'],['reason','علت / توضیح','text']],
+  events:[['kind','نوع رویداد','select','standard|آزمایش استاندارد,outsourced|آزمایش برون‌سپاری,blast|آتشباری'],['sample_no','شماره نمونه / نوبت','text'],['description','شرح','text']]
+ };
+ const dailyFields=[['kind','وضعیت روز','select','work|روز کاری,holiday|تعطیل,work_no_load|روز کاری بدون بار'],['truck_count','تعداد کامیون','number'],['truck_weight','وزن هر کامیون (تن)','number'],['bucket_count','تعداد پاکت لودر','number'],['bucket_weight','وزن هر پاکت (تن)','number'],['production','تناژ تولید (تن)','number'],['insured_workers','کارگران بیمه‌شده','number'],['meal_count_per_person','غذا به‌ازای هر نفر','number'],['meal_type','نوع غذا','text'],['reason','علت کاهش بار یا تعطیلی','text'],['notes','توضیحات','text']];
+ function field(name,label,type,value,options){
+  const v=esc(value??'');
+  if(type==='select')return '<label>'+label+'<select data-field="'+name+'">'+options.split(',').map(x=>{const p=x.split('|');return '<option value="'+p[0]+'" '+(String(value)===p[0]?'selected':'')+'>'+p[1]+'</option>';}).join('')+'</select></label>';
+  return '<label>'+label+'<input data-field="'+name+'" type="'+type+'" '+(type==='number'?'min="0" step="0.01"':'')+' value="'+v+'"></label>';
+ }
+ function renderRows(key,items){
+  return '<h3>'+({deliveries:'سوخت و آب',drilling:'حفاری',events:'آزمایش و آتشباری'}[key])+'</h3>'+(items.length?items.map((item,i)=>'<div class="day-edit-record" data-row="'+key+'" data-id="'+item.id+'"><b>رکورد '+(i+1)+'</b><div class="form-grid">'+tableFields[key].map(f=>field(f[0],f[1],f[2],item[f[0]],f[3])).join('')+'</div></div>').join(''):'<p class="hint">برای این تاریخ رکوردی ثبت نشده است.</p>');
+ }
+ async function openEditor(day){
+  const r=await fetch('/api/day/'+encodeURIComponent(day)+'/edit');const d=await r.json();if(!r.ok)throw new Error(d.detail||'دریافت اطلاعات ناموفق بود');
+  let modal=document.getElementById('unified-day-editor');
+  if(!modal){modal=document.createElement('div');modal.id='unified-day-editor';modal.className='day-edit-overlay';document.body.appendChild(modal);}
+  const jalali=(d.daily.day||day);modal.innerHTML='<div class="day-edit-dialog"><div class="section-head"><h2>ویرایش یکپارچه روز '+esc(jalali)+'</h2><button type="button" class="raised" data-close-day-edit>بستن</button></div><form id="unified-day-form"><h3>ثبت روزانه</h3><div class="form-grid">'+dailyFields.map(f=>field(f[0],f[1],f[2],d.daily[f[0]],f[3])).join('')+'</div>'+renderRows('deliveries',d.deliveries)+renderRows('drilling',d.drilling)+renderRows('events',d.events)+'<div class="daily-form-actions"><button class="raised primary" type="submit">ذخیره همه تغییرات روز</button><button class="raised" type="button" data-close-day-edit>انصراف</button></div><p class="hint">اطلاعات کاداستر و برق ماهانه در این ویرایش روزانه تغییر نمی‌کند.</p></form></div>';
+  modal.hidden=false;
+  modal.querySelectorAll('[data-close-day-edit]').forEach(b=>b.addEventListener('click',()=>modal.remove()));
+  modal.querySelector('#unified-day-form').addEventListener('submit',async e=>{
+   e.preventDefault();const btn=e.submitter;btn.disabled=true;
+   const form=modal.querySelector('#unified-day-form'),read=(root,fields)=>Object.fromEntries(fields.map(f=>[f[0],root.querySelector('[data-field="'+f[0]+'"]').value]));
+   const payload={daily:read(form,dailyFields)};
+   for(const key of Object.keys(tableFields))payload[key]=Array.from(form.querySelectorAll('[data-row="'+key+'"]')).map(row=>({id:Number(row.dataset.id),...read(row,tableFields[key])}));
+   try{const response=await fetch('/api/day/'+encodeURIComponent(day)+'/edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.detail||'ذخیره ناموفق بود');modal.remove();await load();alert('تمام اطلاعات این روز ذخیره شد.');}
+   catch(err){alert(err.message);btn.disabled=false;}
+  });
+ }
+ document.querySelector('#daily-table tbody')?.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-edit-day]');if(!b)return;
+  if(window.MINE_PERMISSIONS?.['daily.edit']===false){alert('مجوز ویرایش اطلاعات روزانه ندارید.');return;}
+  try{await openEditor(b.dataset.editDay);}catch(err){alert(err.message);}
+ });
+})();
