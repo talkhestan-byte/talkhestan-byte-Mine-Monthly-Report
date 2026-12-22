@@ -119,3 +119,14 @@ html,body.manager-view{width:100%;min-width:0!important;overflow-x:hidden;backgr
 .manager-bell>svg{width:21px!important;height:21px!important}
 .manager-bell i{width:14px;height:14px;font-size:8px;top:-3px;right:-2px}
 .manager-admin{scroll-margin-top:12px}
+
+
+/* Targeted image-only corrections: remove the gold mountain mark and avoid enlarging the low-resolution fallback. */
+.manager-brandmark{display:none!important}
+.manager-top{gap:8px}
+.manager-hero{
+  background-image:linear-gradient(180deg,rgba(5,6,7,.12),rgba(5,6,7,.08) 55%,rgba(5,6,7,.18)),url('/static/manager-quarry-bg.jpg')!important;
+  background-size:cover!important;
+  background-position:center 52%!important;
+  image-rendering:auto;
+}
