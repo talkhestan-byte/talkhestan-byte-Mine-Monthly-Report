@@ -8,7 +8,7 @@ from fastapi.templating import Jinja2Templates
 import jdatetime
 
 FROZEN=bool(getattr(sys,'frozen',False))
-NO_LOGIN=False
+NO_LOGIN=True  # TEMPORARY visual preview: bypass login and open operator dashboard
 BASE=Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
 RESOURCE_BASE=Path(getattr(sys,'_MEIPASS',BASE))
 DATA=BASE/'data'; DATA.mkdir(exist_ok=True)
@@ -68,7 +68,7 @@ def require_access(req,key):
  return u
 
 def who(req):
- if NO_LOGIN: return {'id':0,'username':'مدیر','role':'manager'}
+ if NO_LOGIN: return {'id':0,'username':'اپراتور باسکول','role':'operator'}
  sid=req.cookies.get('mine_session'); return SESSIONS.get(sid)
 def require(req,manager=False):
  u=who(req)
