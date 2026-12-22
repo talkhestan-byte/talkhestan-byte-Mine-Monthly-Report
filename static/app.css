@@ -323,22 +323,6 @@ body{min-width:1180px;background:#c0c0c0}
 }
 
 
-/* Compact dashboard: half-scale dashboard canvas, centered in the available page */
-#dashboard.panel{
-  zoom:.5;
-  width:100%;
-  min-height:100vh;
-  margin-inline:auto;
-  transform:none;
-  transform-origin:top center;
-}
-@media(max-width:900px){
-  #dashboard.panel{
-    zoom:.5;
-    width:100%;
-    min-height:100vh;
-  }
-}
 
 .permission-user{background:#d4d0c8;border:3px ridge #eee;padding:10px;margin:10px 0}
 .permission-user h3{margin:0 0 8px}
@@ -349,42 +333,12 @@ body{min-width:1180px;background:#c0c0c0}
 @media(max-width:700px){.permission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-/* Operator dashboard: fit the complete workstation screen without page scrollbars */
-html,body{width:100%;height:100%;max-height:100%;overflow:hidden}
-body{display:flex;flex-direction:column}
-.desktop-head{flex:0 0 46px;min-height:46px}
-.quickbar{flex:0 0 42px;min-height:42px}
-.layout{flex:1 1 auto;min-height:0;height:calc(100vh - 88px);overflow:hidden;grid-template-columns:158px minmax(0,1fr);gap:5px;padding:5px}
-.sidebar{min-height:0;overflow:hidden;justify-content:flex-start}
-.content{min-height:0;height:100%;overflow:hidden;padding:0}
-#dashboard.panel{zoom:.5;width:200%;height:200%;min-height:0;max-height:none;margin:0;overflow:hidden;transform:none}
-#dashboard .window-titlebar{height:42px}
-#dashboard .section-head{min-height:62px;gap:10px;padding:5px}
-#dashboard .section-head label{font-size:17px}
-#dashboard .section-head input{height:38px;min-width:135px;font-size:16px}
-#dashboard .section-head .raised,#dashboard .section-head a{height:38px;padding:5px 10px;font-size:14px}
-#dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:7px 0}
-#dashboard .metric{min-height:88px;height:88px;padding:5px;grid-template-columns:74px minmax(0,1fr);gap:5px}
-#dashboard .metric-icon{width:70px;height:70px}
-#dashboard .metric-icon img{width:68px;height:68px;object-fit:contain}
-#dashboard .metric-label{font-size:17px!important}
-#dashboard .metric strong{font-size:25px}
-#dashboard h2{font-size:16px;margin:7px 0 4px}
+
+/* Restore the original operator shell; scale only the dashboard canvas to fit its content area */
+html,body{min-height:100%;overflow-x:hidden}
+.layout{min-height:0;overflow:hidden}
+.content{min-width:0;min-height:0;overflow:hidden}
+#dashboard.panel{zoom:.5;width:200%;height:200%;min-height:0;max-height:none;overflow:hidden;transform:none;transform-origin:top right;margin:0}
 #dashboard .table-wrap{overflow:hidden}
 #dashboard #daily-table{width:100%;min-width:0;table-layout:fixed}
-#dashboard #daily-table th,#dashboard #daily-table td{font-size:15px;padding:4px 3px}
-#dashboard #daily-table th{white-space:nowrap}
-#dashboard .hint{display:none}
-#dashboard.panel{background-image:linear-gradient(90deg,rgba(192,192,192,.18),rgba(192,192,192,.66) 20%,rgba(192,192,192,.82) 100%),url('/static/manager-quarry-bg.jpg');background-size:cover;background-position:center 52%;background-repeat:no-repeat}
-.sidebar .nav{display:flex;align-items:center;gap:9px;min-height:39px;font-size:13px;padding:3px 7px}
-.sidebar .nav img{width:32px;height:32px;object-fit:contain;flex:0 0 32px}
-.sidebar:after{font-size:13px;line-height:1.35;padding:5px 2px}
-@media(max-height:760px){
- .desktop-head{flex-basis:38px;min-height:38px}
- .quickbar{flex-basis:34px;min-height:34px}
- .layout{height:calc(100vh - 72px)}
- #dashboard .cards{margin:4px 0;gap:4px}
- #dashboard .metric{height:70px;min-height:70px}
- #dashboard .metric-icon,#dashboard .metric-icon img{width:55px;height:55px}
- #dashboard #daily-table th,#dashboard #daily-table td{font-size:12px;padding:2px}
-}
+#dashboard.panel{background-image:linear-gradient(90deg,rgba(192,192,192,.30),rgba(192,192,192,.76) 20%,rgba(192,192,192,.90) 100%),url('/static/manager-quarry-bg.jpg');background-size:cover;background-position:center;background-repeat:no-repeat}
