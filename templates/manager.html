@@ -59,6 +59,9 @@
   <details class="manager-admin" id="manager-admin">
     <summary>⚙ تنظیمات و مدیریت کاربران</summary>
     <div class="manager-admin-body">
+      <h3>نمایش دکمه‌ها در داشبورد باسکول</h3>
+      <label><input type="checkbox" name="show_reports" id="manager-show-reports"> نمایش دکمه گزارش‌ها</label>
+      <label><input type="checkbox" name="show_analytics" id="manager-show-analytics"> نمایش دکمه تحلیل آماری</label>
       <h3>وزن‌های مبنا</h3>
       <form action="/settings" method="post" class="manager-admin-form">
         <label>وزن پیش‌فرض کامیون (تن)<input name="truck_weight" id="manager-truck" type="number" step="0.001" min="0"></label>
@@ -70,7 +73,7 @@
         <label>نام کاربری<input name="username" required></label><label>رمز عبور<input name="password" type="password" minlength="6" required></label>
         <label>نقش<select name="role"><option value="operator">اپراتور باسکول</option><option value="manager">مدیر</option></select></label><button type="submit">ایجاد کاربر</button>
       </form>
-      <div id="manager-users"></div>
+      <p class="hint">تنظیمات دسترسی جزئی کاربران حذف شده است.</p>
     </div>
   </details>
 </main>
