@@ -230,6 +230,36 @@ def add_user(req:Request,username:str=Form(...),password:str=Form(...),role:str=
  except sqlite3.IntegrityError:raise HTTPException(400,'نام کاربری تکراری است')
  finally:c.close()
  return RedirectResponse('/',303)
+
+@app.post('/api/users/{uid}/update')
+async def update_user(req:Request,uid:int):
+ require(req,True)
+ data=await req.json()
+ username=str(data.get('username','')).strip()
+ password=str(data.get('password',''))
+ active=1 if data.get('active',True) else 0
+ if not username: raise HTTPException(400,'نام کاربری الزامی است')
+ if password and len(password)<6: raise HTTPException(400,'رمز عبور حداقل ۶ نویسه باشد')
+ c=conn()
+ try:
+  target=c.execute('SELECT id,role FROM users WHERE id=?',(uid,)).fetchone()
+  if not target: raise HTTPException(404,'کاربر پیدا نشد')
+  if target['role']=='manager': raise HTTPException(400,'ویرایش حساب مدیر از این بخش مجاز نیست')
+  if username=='admin': raise HTTPException(400,'این نام کاربری رزرو شده است')
+  if c.execute('SELECT id FROM users WHERE username=? AND id<>?',(username,uid)).fetchone():
+   raise HTTPException(400,'این نام کاربری قبلاً ثبت شده است')
+  if password:
+   c.execute('UPDATE users SET username=?,password=?,active=? WHERE id=?',(username,pw_hash(password),active,uid))
+  else:
+   c.execute('UPDATE users SET username=?,active=? WHERE id=?',(username,active,uid))
+  c.commit()
+  return {'ok':True,'message':'اطلاعات کاربر ذخیره شد'}
+ except:
+  c.rollback()
+  raise
+ finally:
+  c.close()
+
 @app.get('/monthly-report',response_class=HTMLResponse)
 def monthly_report(req:Request,month:str=''):
  u=require_access(req,'dashboard.view')
