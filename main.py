@@ -69,8 +69,10 @@ PERMISSION_LABELS={
 def user_permissions(uid):
  r=rows('SELECT permissions FROM user_permissions WHERE user_id=?',(uid,))
  if not r:return {k:True for k in PERMISSION_LABELS}
- try:return {k:bool(v) for k,v in json.loads(r[0]['permissions']).items() if k in PERMISSION_LABELS}
- except Exception:return {}
+ try:
+  saved=json.loads(r[0]['permissions'])
+  return {k:bool(saved.get(k,True if k=='cadastral.edit' else False)) for k in PERMISSION_LABELS}
+ except Exception:return {'cadastral.edit':True}
 def has_permission(u,key):
  return u.get('role')=='manager' or bool(user_permissions(u['id']).get(key,False))
 def require_access(req,key):
