@@ -176,5 +176,5 @@ applyOperatorPermissions();
   const b=e.target.closest('[data-edit-day]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
   if(window.MINE_PERMISSIONS?.['daily.edit']===false){alert('مجوز ویرایش اطلاعات روزانه ندارید.');return;}
   try{await openEditor(b.dataset.editDay);}catch(err){alert(err.message);}
- });
+ },true);
 })();
