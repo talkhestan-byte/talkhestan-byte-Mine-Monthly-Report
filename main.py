@@ -146,6 +146,33 @@ def add_user(req:Request,username:str=Form(...),password:str=Form(...),role:str=
  except sqlite3.IntegrityError:raise HTTPException(400,'نام کاربری تکراری است')
  finally:c.close()
  return RedirectResponse('/',303)
+@app.get('/monthly-report',response_class=HTMLResponse)
+def monthly_report(req:Request,month:str=''):
+ u=require_access(req,'dashboard.view')
+ if not month: month=jdatetime.date.today().strftime('%Y-%m')
+ month=normalize_digits(month)
+ try:
+  jy,jm=map(int,month.split('-')); first=jdatetime.date(jy,jm,1)
+  nxt=jdatetime.date(jy+1,1,1) if jm==12 else jdatetime.date(jy,jm+1,1)
+ except Exception: raise HTTPException(400,'ماه شمسی نامعتبر است')
+ sg=first.togregorian().isoformat(); eg=nxt.togregorian().isoformat()
+ daily_rows=rows('SELECT * FROM daily WHERE day>=? AND day<? ORDER BY day',(sg,eg))
+ delivery_rows=rows('SELECT * FROM deliveries WHERE day>=? AND day<? ORDER BY day',(sg,eg))
+ deliveries={}
+ for x in delivery_rows:
+  z=deliveries.setdefault(x['day'],{'diesel':0.0,'water':0.0})
+  if x['kind'] in z: z[x['kind']]+=x['quantity']
+ report=[]
+ for x in daily_rows:
+  day=x['day']; inc=x['truck_count']*x['truck_weight']+x['bucket_count']*x['bucket_weight']; dl=deliveries.get(day,{})
+  report.append(dict(x,display_day=jshow(day),incoming=inc,diesel=dl.get('diesel',0),water=dl.get('water',0)))
+ totals={'trucks':sum(x['truck_count'] for x in report),'truck_tons':sum(x['truck_count']*x['truck_weight'] for x in report),'buckets':sum(x['bucket_count'] for x in report),'loader_tons':sum(x['bucket_count']*x['bucket_weight'] for x in report),'incoming':sum(x['incoming'] for x in report),'production':sum(x['production'] for x in report),'electricity':sum(x['electricity'] for x in report),'diesel':sum(x['diesel'] for x in report),'water':sum(x['water'] for x in report),'insured':sum(x['insured_workers'] for x in report),'worked':sum(1 for x in report if x['kind']=='work'),'holidays':sum(1 for x in report if x['kind']=='holiday'),'meal':sum(x['meal_count_per_person'] for x in report),'meal_days':sum(1 for x in report if x['meal_count_per_person']>0)}
+ drill=rows("SELECT * FROM drilling WHERE day>=? AND day<? AND kind='work'",(sg,eg))
+ totals['drilling_meters']=sum(x['meters'] for x in drill)
+ totals['drilling_days']=len(drill)
+ totals['stock_difference']=totals['incoming']-totals['production']
+ return templates.TemplateResponse('monthly_report.html',{'request':req,'month':month,'rows':report,'totals':totals,'user':u,'generated':jdatetime.datetime.now().strftime('%Y/%m/%d %H:%M')})
+
 @app.get('/api/summary')
 def summary(req:Request,month:str=''):
  require_access(req,'dashboard.view')
