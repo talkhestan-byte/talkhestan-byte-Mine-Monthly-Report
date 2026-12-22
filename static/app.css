@@ -477,3 +477,8 @@ body{min-width:1180px;background:#c0c0c0}
     font-weight: 700;
   }
 }
+
+/* Daily report edit action and clean print link. */
+#print-monthly-report { text-decoration: none !important; }
+.daily-edit-btn { padding: 5px 10px; min-width: 62px; font-weight: 700; }
+.daily-form-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
