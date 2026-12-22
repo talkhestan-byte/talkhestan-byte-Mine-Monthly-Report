@@ -486,3 +486,24 @@ body{min-width:1180px;background:#c0c0c0}
 /* Manager-controlled operator buttons stay visible but appear inactive when disabled. */
 .operator-disabled{opacity:.38!important;filter:grayscale(1)!important;cursor:not-allowed!important;box-shadow:none!important;}
 .operator-disabled:hover{filter:grayscale(1)!important;}
+
+
+/* Daily create/edit forms open in focused modal windows, keeping long forms off the page. */
+.day-edit-overlay[hidden]{display:none!important}
+.day-edit-overlay{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.66);overflow:auto;padding:18px;box-sizing:border-box;display:block}
+.day-edit-dialog{width:min(1100px,100%);margin:20px auto;background:#d4d0c8;color:#222;border:4px ridge #eee;padding:16px;box-shadow:0 10px 40px #0008;box-sizing:border-box}
+.day-edit-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#000080;color:#fff;border:3px ridge #eee;padding:8px 12px;margin-bottom:12px}
+.day-edit-modal-head h2{margin:0;font-size:20px}
+.daily-create-dialog .form-grid{margin:0}
+.daily-open-btn{min-height:54px;padding:10px 24px;font-size:19px;font-weight:800}
+.daily-modal-footer{display:flex;justify-content:flex-start;margin-top:12px}
+#unified-day-editor .day-edit-dialog{max-width:1100px}
+#unified-day-editor .day-edit-dialog .section-head{height:auto;min-height:58px;flex-wrap:wrap}
+@media(max-width:760px){
+ .day-edit-overlay{padding:7px}
+ .day-edit-dialog{margin:6px auto;padding:9px;max-height:calc(100vh - 14px);overflow:auto}
+ .day-edit-modal-head h2{font-size:16px}
+ .daily-create-dialog .form-grid{grid-template-columns:1fr}
+ .daily-create-dialog .form-grid .wide{grid-column:1}
+ .daily-open-btn{width:100%}
+}
