@@ -27,16 +27,16 @@
     <article class="manager-kpi kpi-production"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4v-4l6 4V5h5v16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">تولید سنگ‌شکن</span><strong>—</strong><small>تن</small></article>
     <article class="manager-kpi kpi-diesel"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4h11v17M2 21h15M7 8h5M15 7h2l3 3v8a2 2 0 0 0 4 0v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">گازوئیل مصرفی</span><strong>—</strong><small>لیتر / واحد ثبت‌شده</small></article>
     <article class="manager-kpi kpi-water"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2S5 11 5 15a7 7 0 0 0 14 0c0-4-7-13-7-13Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">آب مصرفی</span><strong>—</strong><small>مترمکعب / تانکر ثبت‌شده</small></article>
-    <article class="manager-kpi kpi-drilling"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l4-5 5 1 3-6 3 1-2 7h5l2 3H2zM4 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">متراژ حفاری</span><strong>—</strong><small>متر</small></article>
+    <article class="manager-kpi kpi-drilling"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l4-5 5 1 3-6 3 1-2 7h5l2 3H2zM4 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">متراژ حفاری</span><strong>—</strong><small>متر</small></article><article class="manager-kpi kpi-stock"><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 3l9 6v11H3zM7 20v-6h10v6M7 9h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kpi-label">دپوی موجود</span><strong id="manager-stock-card">—</strong><small>تن · تولید منهای فروش</small></article>
   </section>
   <section class="manager-panel manager-chart-panel">
-    <div class="manager-panel-head"><h2>مقایسه ورودی و تولید</h2><span class="manager-live-dot">● اطلاعات ثبت‌شده</span></div>
+    <div class="manager-panel-head"><h2>مقایسه تولید و فروش</h2><span class="manager-live-dot">● اطلاعات ثبت‌شده</span></div>
     <div class="manager-balance">
       <div><small>ورودی به سیلو</small><strong id="manager-incoming">—</strong><em>تن</em></div>
       <div><small>تولید ثبت‌شده</small><strong id="manager-production">—</strong><em>تن</em></div>
       <div><small>اختلاف</small><strong id="manager-difference">—</strong><em>تن</em></div>
     </div>
-    <div class="manager-chart-legend"><span><i class="legend-in"></i> ورودی سیلو</span><span><i class="legend-out"></i> تولید</span></div>
+    <div class="manager-chart-legend"><span><i class="legend-out"></i> تولید</span><span><i class="legend-in"></i> فروش</span></div>
     <div class="manager-chart-wrap"><canvas id="manager-chart" height="190"></canvas></div>
     <p class="manager-note">مقایسه بر اساس داده‌های روزانه ثبت‌شده در ماه انتخابی</p>
   </section>
