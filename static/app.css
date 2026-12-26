@@ -654,3 +654,17 @@ body.login-bg{
   font-size:16px!important;
   margin-top:4px;
 }
+
+
+/* Requested adjustment: reduce only operator dashboard card typography by 50%.
+   Tile dimensions, padding, grid, icons and spacing remain unchanged. */
+#dashboard .metric-label{font-size:11.5px!important}
+#dashboard .metric strong{font-size:18px!important}
+#dashboard .metric:nth-child(7) .metric-label{font-size:10px!important}
+#dashboard .metric:nth-child(7) strong{font-size:13.5px!important}
+@media(max-width:900px){
+  #dashboard .metric-label{font-size:8.5px!important}
+  #dashboard .metric strong{font-size:12px!important}
+  #dashboard .metric:nth-child(7) .metric-label{font-size:8px!important}
+  #dashboard .metric:nth-child(7) strong{font-size:11px!important}
+}
