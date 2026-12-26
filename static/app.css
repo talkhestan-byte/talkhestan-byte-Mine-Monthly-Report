@@ -777,3 +777,26 @@ body.login-bg{
  #dashboard .metric .metric-label{font-size:12px!important;line-height:1.25!important}
  #dashboard .metric strong{font-size:17px!important;line-height:1.2!important}
 }
+
+
+/* Electricity KPI: icon above its compact label and value. */
+#dashboard .metric-electricity{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:34px minmax(0,1fr) minmax(0,1fr)!important;
+  row-gap:1px!important;
+}
+#dashboard .metric-electricity .metric-icon{
+  grid-column:1!important;grid-row:1!important;
+  width:100%!important;height:32px!important;min-height:0!important;
+  font-size:27px!important;
+}
+#dashboard .metric-electricity .metric-label{
+  grid-column:1!important;grid-row:2!important;
+  font-size:12px!important;line-height:1.15!important;
+  align-items:center!important;
+}
+#dashboard .metric-electricity strong{
+  grid-column:1!important;grid-row:3!important;
+  font-size:15px!important;line-height:1.15!important;
+  align-items:center!important;
+}
