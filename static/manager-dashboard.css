@@ -131,3 +131,5 @@ html,body.manager-view{width:100%;min-width:0!important;overflow-x:hidden;backgr
 /* Ensure uploaded transparent mountain asset is visible in the preview header. */
 .manager-brandmark{display:flex!important;visibility:visible!important;opacity:1!important;width:150px!important;min-width:150px!important;height:auto!important;min-height:30px!important;overflow:visible!important;background:transparent!important}
 .manager-brandmark img{display:block!important;visibility:visible!important;opacity:1!important;width:150px!important;height:auto!important;max-height:70px!important;object-fit:contain!important}
+
+.kpi-stock{background:linear-gradient(155deg,#8fe0dc 0%,#168e88 25%,#07544f 65%,#022b2b 100%);border-color:#65d5ca;box-shadow:inset 0 2px 3px #fff9,inset 0 -9px 17px #001b0c,0 0 7px #20bbba66,0 5px 10px #000b}
