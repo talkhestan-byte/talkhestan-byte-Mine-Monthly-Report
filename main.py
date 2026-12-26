@@ -164,12 +164,12 @@ def save_daily(req:Request,day:str=Form(...),original_day:str=Form(''),kind:str=
 def delivery(req:Request,day:str=Form(...),kind:str=Form(...),quantity:float=Form(...),unit:str=Form('تن'),note:str=Form('')):
  require_access(req,'delivery.create'); c=conn();c.execute('INSERT INTO deliveries(day,kind,quantity,unit,note) VALUES(?,?,?,?,?)',(jdate(day),kind,quantity,unit,note));c.commit();c.close();return RedirectResponse('/',303)
 @app.post('/cadastral')
-def cadastral(req:Request,month:str=Form(...),material_tonnage:float=Form(0),waste_tonnage:float=Form(0)):
+def cadastral(req:Request,month:str=Form(...),material_tonnage:float|None=Form(None),waste_tonnage:float=Form(0)):
  month=normalize_digits(month)
  try:
   jy,jm=map(int,month.split('-')); jdatetime.date(jy,jm,1)
  except Exception: raise HTTPException(400,'ماه شمسی نامعتبر است')
- if min(material_tonnage,waste_tonnage)<0: raise HTTPException(400,'تناژ منفی مجاز نیست')
+ if (material_tonnage is not None and material_tonnage<0) or waste_tonnage<0: raise HTTPException(400,'تناژ منفی مجاز نیست')
  now=jdatetime.date.fromgregorian(date=datetime.now().astimezone().date())
  current=now.strftime('%Y-%m')
  previous=(jdatetime.date(now.year-1,12,1) if now.month==1 else jdatetime.date(now.year,now.month-1,1)).strftime('%Y-%m')
@@ -180,7 +180,7 @@ def cadastral(req:Request,month:str=Form(...),material_tonnage:float=Form(0),was
    require_access(req,'cadastral.edit')
    if month not in (current,previous): raise HTTPException(403,'ویرایش فقط برای ماه جاری و ماه قبل مجاز است')
   else: require_access(req,'cadastral.create')
-  for kind,value in (('material',material_tonnage),('waste',waste_tonnage)):
+  for kind,value in ((('material',material_tonnage),) if material_tonnage is not None else ()) + (('waste',waste_tonnage),):
    found=c.execute('SELECT id FROM cadastral WHERE month=? AND kind=? ORDER BY id',(month,kind)).fetchall()
    if found:
     c.execute('UPDATE cadastral SET tonnage=? WHERE id=?',(value,found[0]['id']))
