@@ -327,6 +327,7 @@ async def save_day_edit(req:Request,day:str):
   if not old: raise HTTPException(404,'گزارش روز پیدا نشد')
   fields=('kind','reason','truck_count','truck_weight','bucket_count','bucket_weight','production','sales_tons','insured_workers','meal_count_per_person','meal_type','notes')
   vals=[daily_data.get(k) for k in fields]
+  if vals[7] is None: vals[7]=0
   if any(v is None for v in vals[2:9]): raise HTTPException(400,'فیلدهای عددی گزارش روز کامل نیستند')
   try:
    numeric=[float(daily_data.get(k,0) or 0) for k in ('truck_count','truck_weight','bucket_count','bucket_weight','production','sales_tons','insured_workers','meal_count_per_person')]
